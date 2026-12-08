@@ -11,15 +11,19 @@
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 
 .shell {
-  display: grid;
   min-height: 100vh;
-  place-items: center;
-  padding: 2rem;
-  background: radial-gradient(circle at 20% 10%, #28336b 0, transparent 34%), #10121f;
+  padding: 1.25rem;
+  background: radial-gradient(circle at 15% 0%, #28336b 0, transparent 34%), radial-gradient(circle at 90% 70%, #24214e 0, transparent 30%), #10121f;
 }
+.app-frame { width: min(1180px, 100%); margin: 0 auto; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.4rem 1.2rem; }
+.brand-mark { color: #eef0ff; font-size: 0.95rem; font-weight: 800; letter-spacing: -0.02em; }
+.brand-mark span { margin-right: 0.45rem; color: #b3bdff; }
+.environment-badge { border: 1px solid #ffffff1c; border-radius: 999px; padding: 0.4rem 0.65rem; color: #9da6c9; font-size: 0.72rem; }
+.footer-note { padding: 1.1rem 0.4rem 0.5rem; color: #697293; font-size: 0.75rem; text-align: center; }
 
 .hero {
-  width: min(680px, 100%);
+  width: 100%;
   padding: clamp(2rem, 6vw, 5rem);
   border: 1px solid #ffffff22;
   border-radius: 32px;

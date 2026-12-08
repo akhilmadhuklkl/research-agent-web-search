@@ -25,7 +25,12 @@ export function App() {
 
   return (
     <main className="shell">
-      <section className="hero" aria-labelledby="page-title">
+      <div className="app-frame">
+        <header className="topbar">
+          <div className="brand-mark"><span aria-hidden="true">✦</span> Sourcepilot</div>
+          <span className="environment-badge">Local prototype</span>
+        </header>
+        <section className="hero" aria-labelledby="page-title">
         <span className="eyebrow">Research workspace</span>
         <h1 id="page-title">Research Agent</h1>
         <p>
@@ -107,7 +112,9 @@ export function App() {
             </div>
           </aside>
         </section>
-      </section>
+        </section>
+        <footer className="footer-note">Evidence first · citations always visible</footer>
+      </div>
     </main>
   );
 }
