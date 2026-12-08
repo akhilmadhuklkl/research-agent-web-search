@@ -36,6 +36,9 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .question-form textarea:focus { border-color: #91a0ff; box-shadow: 0 0 0 4px #91a0ff22; }
 .question-form textarea::placeholder { color: #737b9d; }
 .form-meta { display: flex; justify-content: space-between; gap: 1rem; color: #8e96b7; font-size: 0.78rem; }
+.inline-message { border-radius: 12px; padding: 0.75rem 0.85rem; font-size: 0.8rem; line-height: 1.45; }
+.error-message { margin: 0; background: #552d3b88; color: #ffb9c8; }
+.info-message { margin: 0 0.2rem; background: #252c594d; color: #aab5e7; }
 .question-form button { justify-self: start; margin-top: 0.6rem; border: 0; border-radius: 999px; padding: 0.85rem 1.1rem; background: #a9b5ff; color: #11152d; cursor: pointer; font: inherit; font-weight: 800; transition: transform 160ms ease, opacity 160ms ease; }
 .question-form button:hover:not(:disabled) { transform: translateY(-2px); }
 .question-form button:disabled { cursor: not-allowed; opacity: 0.4; }

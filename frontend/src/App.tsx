@@ -16,6 +16,7 @@ export function App() {
   const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
   const trimmedQuestion = question.trim();
   const isValid = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
+  const showQuestionError = question.length > 0 && !isValid;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,6 +45,11 @@ export function App() {
             <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
             <span>{isValid ? "Ready to explore" : `Enter at least ${MIN_QUESTION_LENGTH} characters`}</span>
           </div>
+          {showQuestionError && (
+            <p className="inline-message error-message" role="alert">
+              Your question needs a little more detail so the agent can search precisely.
+            </p>
+          )}
           <button type="submit" disabled={!isValid}>
             Start research <span aria-hidden="true">→</span>
           </button>
@@ -95,6 +101,9 @@ export function App() {
             </div>
             <div className="source-empty">
               <p>Trusted sources and supporting excerpts will collect here.</p>
+            </div>
+            <div className="inline-message info-message" role="note">
+              Evidence warnings will appear here when a source is missing, weak, or contradictory.
             </div>
           </aside>
         </section>
