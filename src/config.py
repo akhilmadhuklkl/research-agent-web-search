@@ -1,0 +1,64 @@
+"""Safe loading and validation of application configuration."""
+
+from dataclasses import dataclass
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(PROJECT_ROOT / ".env")
+
+
+def _positive_int(name: str, default: int) -> int:
+    value = os.getenv(name, str(default)).strip()
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be an integer") from exc
+    if parsed < 1:
+        raise ValueError(f"{name} must be greater than zero")
+    return parsed
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Runtime settings loaded from environment variables."""
+
+    openai_api_key: str | None
+    tavily_api_key: str | None
+    openai_model: str
+    max_search_queries: int
+    max_sources: int
+    reports_dir: Path
+
+    @property
+    def reports_path(self) -> Path:
+        """Return the report directory as an absolute project path."""
+        path = Path(self.reports_dir)
+        return path if path.is_absolute() else PROJECT_ROOT / path
+
+    def require_openai_key(self) -> str:
+        """Return the OpenAI key or explain how to configure it."""
+        if not self.openai_api_key:
+            raise RuntimeError("OPENAI_API_KEY is not configured in .env")
+        return self.openai_api_key
+
+    def require_tavily_key(self) -> str:
+        """Return the Tavily key or explain how to configure it."""
+        if not self.tavily_api_key:
+            raise RuntimeError("TAVILY_API_KEY is not configured in .env")
+        return self.tavily_api_key
+
+
+def get_settings() -> Settings:
+    """Build settings without exposing secret values in logs or output."""
+    return Settings(
+        openai_api_key=os.getenv("OPENAI_API_KEY") or None,
+        tavily_api_key=os.getenv("TAVILY_API_KEY") or None,
+        openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip(),
+        max_search_queries=_positive_int("MAX_SEARCH_QUERIES", 5),
+        max_sources=_positive_int("MAX_SOURCES", 6),
+        reports_dir=Path(os.getenv("REPORTS_DIR", "reports").strip()),
+    )

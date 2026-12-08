@@ -56,3 +56,13 @@ python -m ruff --version
 ```
 
 The dependency installation is local to `.venv` and does not change the global Python installation.
+
+## Configure local environment variables
+
+Copy the example file and edit the new local file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Put real API keys only in `.env`. The `.gitignore` file excludes `.env`, and application code never prints the secret values. Provider keys are optional while we are building the non-network parts of the application; provider-specific features will give a clear error when a required key is missing.
