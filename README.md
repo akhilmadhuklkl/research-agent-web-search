@@ -13,7 +13,7 @@ An AI research assistant that searches the web, extracts evidence, and writes a 
 
 ## Project status
 
-Task 1 complete: project scope and success criteria are documented in [PROJECT_SCOPE.md](PROJECT_SCOPE.md). Implementation will be built incrementally as part of Project 12, with deployment deferred.
+Tasks 1–2 complete: project scope and success criteria are documented in [PROJECT_SCOPE.md](PROJECT_SCOPE.md), and the end-to-end user workflow is documented in [USER_WORKFLOW.md](USER_WORKFLOW.md). Implementation will be built incrementally as part of Project 12, with deployment deferred.
 
 ## Proposed stack
 
