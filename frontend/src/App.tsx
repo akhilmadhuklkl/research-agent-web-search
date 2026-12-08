@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { createResearchRun } from "./api";
+import { createResearchRun, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -15,8 +15,9 @@ const workflowSteps = [
 export function App() {
   const [question, setQuestion] = useState("");
   const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
-  const [requestState, setRequestState] = useState<"idle" | "submitting" | "queued" | "error">("idle");
+  const [requestState, setRequestState] = useState<"idle" | "submitting" | "completed" | "error">("idle");
   const [requestError, setRequestError] = useState<string | null>(null);
+  const [result, setResult] = useState<ResearchRunAccepted | null>(null);
   const trimmedQuestion = question.trim();
   const isValid = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
   const showQuestionError = question.length > 0 && !isValid;
@@ -29,7 +30,8 @@ export function App() {
     try {
       const result = await createResearchRun(trimmedQuestion);
       setSubmittedQuestion(result.question);
-      setRequestState("queued");
+      setResult(result);
+      setRequestState("completed");
     } catch {
       setRequestState("error");
       setRequestError("The research service is unavailable. Start the FastAPI server and try again.");
@@ -69,13 +71,13 @@ export function App() {
             </p>
           )}
           <button type="submit" disabled={!isValid || requestState === "submitting"}>
-            {requestState === "submitting" ? "Connecting…" : "Start research"} <span aria-hidden="true">→</span>
+            {requestState === "submitting" ? "Researching…" : "Start research"} <span aria-hidden="true">→</span>
           </button>
         </form>
         {requestError && <p className="inline-message error-message" role="alert">{requestError}</p>}
         {submittedQuestion && (
           <div className="status-pill" role="status">
-            {requestState === "queued" ? "Research run queued" : "Question captured"}: “{submittedQuestion}”
+            {requestState === "completed" ? "Research complete" : "Question captured"}: “{submittedQuestion}”
           </div>
         )}
         <section className="progress-card" aria-labelledby="progress-title">
@@ -84,12 +86,12 @@ export function App() {
               <span className="eyebrow">Pipeline preview</span>
               <h2 id="progress-title">Research stages</h2>
             </div>
-            <span className="step-count">0/{workflowSteps.length}</span>
+            <span className="step-count">{result ? `${workflowSteps.length}/${workflowSteps.length}` : `0/${workflowSteps.length}`}</span>
           </div>
           <ol className="progress-list">
             {workflowSteps.map((step) => (
-              <li key={step} className="progress-step pending">
-                <span className="step-marker" aria-hidden="true">○</span>
+              <li key={step} className={`progress-step ${result ? "complete" : "pending"}`}>
+                <span className="step-marker" aria-hidden="true">{result ? "✓" : "○"}</span>
                 <span>{step}</span>
               </li>
             ))}
@@ -104,11 +106,11 @@ export function App() {
               </div>
               <span className="card-badge">Markdown</span>
             </div>
-            <div className="empty-state">
+            {result ? <pre className="report-content">{result.report_markdown}</pre> : <div className="empty-state">
               <span className="empty-icon" aria-hidden="true">✦</span>
               <h3>Your report will appear here</h3>
               <p>Start a research run to turn verified evidence into a clear, cited answer.</p>
-            </div>
+            </div>}
           </article>
           <aside className="output-card sources-card" aria-labelledby="sources-title">
             <div className="card-heading">
@@ -116,14 +118,12 @@ export function App() {
                 <span className="eyebrow">Evidence trail</span>
                 <h2 id="sources-title">Sources</h2>
               </div>
-              <span className="card-badge">0 found</span>
+              <span className="card-badge">{result?.source_urls.length ?? 0} found</span>
             </div>
-            <div className="source-empty">
-              <p>Trusted sources and supporting excerpts will collect here.</p>
-            </div>
-            <div className="inline-message info-message" role="note">
-              Evidence warnings will appear here when a source is missing, weak, or contradictory.
-            </div>
+            {result ? <>
+              <ol className="source-list">{result.source_urls.map((url, index) => <li key={url}><span>{index + 1}</span><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ol>
+              {(result.conflicts.length + result.source_failures.length + result.evidence_failures.length) > 0 && <div className="inline-message info-message" role="note">Some sources disagreed or could not be fully processed. Review the report and source links carefully.</div>}
+            </> : <div className="source-empty"><p>Trusted sources and supporting excerpts will collect here.</p></div>}
           </aside>
         </section>
         </section>
