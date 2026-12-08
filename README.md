@@ -39,6 +39,8 @@ pip install -r requirements.txt
 uvicorn backend.main:app --reload
 ```
 
+In a second terminal, run the frontend with `npm install` and `npm run dev` from `frontend/`.
+
 ## Project structure
 
 ```text

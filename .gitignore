@@ -5,3 +5,6 @@ __pycache__/
 .env
 *.py[cod]
 reports/*.md
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
