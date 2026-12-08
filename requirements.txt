@@ -1,4 +1,7 @@
 beautifulsoup4
+openai
 python-dotenv
+pytest
 requests
+ruff
 streamlit
