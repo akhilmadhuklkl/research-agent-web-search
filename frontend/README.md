@@ -15,6 +15,12 @@ npm install
 npm run dev
 ```
 
+If the local machine blocks Vite's native bundler, use the WebAssembly fallback:
+
+```powershell
+npm run dev:wasm
+```
+
 ## Build locally
 
 ```powershell
