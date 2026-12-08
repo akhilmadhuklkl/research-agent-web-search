@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { createResearchRun } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -14,13 +15,25 @@ const workflowSteps = [
 export function App() {
   const [question, setQuestion] = useState("");
   const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
+  const [requestState, setRequestState] = useState<"idle" | "submitting" | "queued" | "error">("idle");
+  const [requestError, setRequestError] = useState<string | null>(null);
   const trimmedQuestion = question.trim();
   const isValid = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
   const showQuestionError = question.length > 0 && !isValid;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isValid) setSubmittedQuestion(trimmedQuestion);
+    if (!isValid) return;
+    setRequestState("submitting");
+    setRequestError(null);
+    try {
+      const result = await createResearchRun(trimmedQuestion);
+      setSubmittedQuestion(result.question);
+      setRequestState("queued");
+    } catch {
+      setRequestState("error");
+      setRequestError("The research service is unavailable. Start the FastAPI server and try again.");
+    }
   }
 
   return (
@@ -55,13 +68,14 @@ export function App() {
               Your question needs a little more detail so the agent can search precisely.
             </p>
           )}
-          <button type="submit" disabled={!isValid}>
-            Start research <span aria-hidden="true">→</span>
+          <button type="submit" disabled={!isValid || requestState === "submitting"}>
+            {requestState === "submitting" ? "Connecting…" : "Start research"} <span aria-hidden="true">→</span>
           </button>
         </form>
+        {requestError && <p className="inline-message error-message" role="alert">{requestError}</p>}
         {submittedQuestion && (
           <div className="status-pill" role="status">
-            Question captured: “{submittedQuestion}”
+            {requestState === "queued" ? "Research run queued" : "Question captured"}: “{submittedQuestion}”
           </div>
         )}
         <section className="progress-card" aria-labelledby="progress-title">

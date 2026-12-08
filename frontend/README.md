@@ -6,6 +6,8 @@ It will communicate with the FastAPI backend and present research progress, sour
 
 The current shell includes a validated research-question input, accessible validation feedback, a visual preview of the research pipeline stages, and report/source output sections. Backend submission and live data updates will be connected after the API workflow is implemented.
 
+The question form now submits to the local FastAPI endpoint. Set `VITE_API_BASE_URL` in `.env` when the backend is not running at `http://localhost:8000`.
+
 ## Run locally
 
 ```powershell

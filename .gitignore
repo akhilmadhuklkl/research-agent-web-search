@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+frontend/.env
 *.py[cod]
 reports/*.md
 frontend/node_modules/
