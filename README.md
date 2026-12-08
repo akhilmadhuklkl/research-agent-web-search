@@ -46,7 +46,7 @@ The backend currently exposes:
 - `GET /health` for service checks
 - `POST /api/research` for accepting a validated research question
 
-The query-planning service is implemented and tested independently; it will be connected to the research endpoint after the search provider is added.
+The query-planning service and Tavily search client are implemented and tested independently; they will be connected to the research endpoint as the pipeline is assembled.
 
 ## Project structure
 
