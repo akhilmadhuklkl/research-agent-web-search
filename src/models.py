@@ -10,6 +10,14 @@ class Source:
 
 
 @dataclass
+class FetchedPage:
+    url: str
+    status_code: int
+    content_type: str
+    html: str
+
+
+@dataclass
 class Evidence:
     claim: str
     source_url: str

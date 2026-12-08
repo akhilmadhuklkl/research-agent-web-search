@@ -30,6 +30,7 @@ class Settings:
     openai_model: str
     max_search_queries: int
     max_sources: int
+    max_page_chars: int
     reports_dir: Path
 
     @property
@@ -59,5 +60,6 @@ def get_settings() -> Settings:
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip(),
         max_search_queries=_positive_int("MAX_SEARCH_QUERIES", 5),
         max_sources=_positive_int("MAX_SOURCES", 6),
+        max_page_chars=_positive_int("MAX_PAGE_CHARS", 200_000),
         reports_dir=Path(os.getenv("REPORTS_DIR", "reports").strip()),
     )

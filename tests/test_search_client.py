@@ -37,7 +37,7 @@ class FakeSession:
 
 def test_tavily_search_maps_results_to_sources() -> None:
     session = FakeSession()
-    settings = Settings("openai", "tavily", "model", 5, 6, "reports")
+    settings = Settings("openai", "tavily", "model", 5, 6, 200_000, "reports")
     sources = TavilySearchClient(settings=settings, session=session).search("RAG", max_results=2)
 
     assert sources[0].title == "RAG Guide"
