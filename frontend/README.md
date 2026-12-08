@@ -4,6 +4,8 @@ This directory contains the React, TypeScript, and Vite application for the rese
 
 It will communicate with the FastAPI backend and present research progress, sources, evidence, citations, warnings, and reports.
 
+The current shell includes a validated research-question input. Backend submission will be connected after the API workflow is implemented.
+
 ## Run locally
 
 ```powershell
