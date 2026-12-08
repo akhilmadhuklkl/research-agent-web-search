@@ -39,6 +39,16 @@ pip install -r requirements.txt
 uvicorn backend.main:app --reload
 ```
 
+## Project structure
+
+```text
+backend/       FastAPI application, routes, and research services
+frontend/      React and TypeScript user interface
+src/           Shared Python models and configuration
+tests/         Automated tests
+reports/       Local generated Markdown reports
+```
+
 ## Design principles
 
 - No source, no claim.
