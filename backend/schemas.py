@@ -11,9 +11,15 @@ class ResearchRequest(BaseModel):
     question: str = Field(min_length=12, max_length=500)
 
 
-class ResearchRunAccepted(BaseModel):
-    """Acknowledgement returned before the research pipeline runs."""
+class ResearchRunResponse(BaseModel):
+    """Completed research output returned to the client."""
 
     run_id: str
-    status: Literal["queued"]
+    status: Literal["completed"]
     question: str
+    report_markdown: str
+    report_path: str
+    source_urls: list[str]
+    conflicts: list[dict[str, str]]
+    source_failures: list[dict[str, str]]
+    evidence_failures: list[dict[str, str]]

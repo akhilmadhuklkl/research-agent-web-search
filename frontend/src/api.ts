@@ -1,7 +1,13 @@
 export type ResearchRunAccepted = {
   run_id: string;
-  status: "queued";
+  status: "completed";
   question: string;
+  report_markdown: string;
+  report_path: string;
+  source_urls: string[];
+  conflicts: Array<Record<string, string>>;
+  source_failures: Array<Record<string, string>>;
+  evidence_failures: Array<Record<string, string>>;
 };
 
 const API_BASE_URL =

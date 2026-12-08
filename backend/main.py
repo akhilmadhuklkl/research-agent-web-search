@@ -5,7 +5,16 @@ from uuid import uuid4
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.schemas import ResearchRequest, ResearchRunAccepted
+from backend.schemas import ResearchRequest, ResearchRunResponse
+from backend.services.conflict_detector import OpenAIConflictDetector
+from backend.services.evidence_collection import EvidenceCollector
+from backend.services.evidence_extractor import OpenAIEvidenceExtractor
+from backend.services.query_planner import OpenAIQueryPlanner
+from backend.services.report_store import MarkdownReportStore
+from backend.services.research_discovery import ResearchDiscovery
+from backend.services.research_pipeline import ResearchPipeline
+from backend.services.search_client import TavilySearchClient
+from backend.services.source_processing import SourceProcessor
 
 app = FastAPI(title="Research Agent API", version="0.1.0")
 app.add_middleware(
@@ -22,11 +31,30 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "research-agent-api"}
 
 
-@app.post("/api/research", response_model=ResearchRunAccepted, status_code=202)
-def create_research_run(request: ResearchRequest) -> ResearchRunAccepted:
-    """Accept a validated question for the future research pipeline."""
-    return ResearchRunAccepted(
+def build_pipeline() -> ResearchPipeline:
+    """Construct production services lazily so health checks need no API keys."""
+    extractor = OpenAIEvidenceExtractor()
+    return ResearchPipeline(
+        discovery=ResearchDiscovery(OpenAIQueryPlanner(), TavilySearchClient()),
+        processor=SourceProcessor(),
+        collector=EvidenceCollector(extractor),
+        conflict_detector=OpenAIConflictDetector(),
+        store=MarkdownReportStore(),
+    )
+
+
+@app.post("/api/research", response_model=ResearchRunResponse)
+def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
+    """Run research synchronously and return its cited report."""
+    result = build_pipeline().run(request.question.strip())
+    return ResearchRunResponse(
         run_id=str(uuid4()),
-        status="queued",
+        status="completed",
         question=request.question.strip(),
+        report_markdown=result.markdown,
+        report_path=str(result.report_path),
+        source_urls=[item.url for item in result.discovery.sources],
+        conflicts=[item.model_dump() for item in result.conflicts],
+        source_failures=[item.__dict__ for item in result.processing.failures],
+        evidence_failures=[item.__dict__ for item in result.collection.failures],
     )

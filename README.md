@@ -44,7 +44,7 @@ In a second terminal, run the frontend with `npm install` and `npm run dev` from
 The backend currently exposes:
 
 - `GET /health` for service checks
-- `POST /api/research` for accepting a validated research question
+- `POST /api/research` for running the validated research pipeline and returning a cited Markdown report
 
 The query-planning service, Tavily search client, discovery orchestrator, bounded page fetcher, HTML page cleaner, resilient source processor, source-bound evidence extractor, evidence collector, conflict detector, evidence report writer, Markdown report store, and end-to-end research pipeline are implemented and tested independently; they will be connected to the research endpoint as the pipeline is assembled.
 
