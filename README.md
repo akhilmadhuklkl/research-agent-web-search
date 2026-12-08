@@ -13,7 +13,11 @@ An AI research assistant that searches the web, extracts evidence, and writes a 
 
 ## Project status
 
-Tasks 1–6 complete, with the UI architecture updated: project scope and success criteria are documented in [PROJECT_SCOPE.md](PROJECT_SCOPE.md), the end-to-end user workflow is documented in [USER_WORKFLOW.md](USER_WORKFLOW.md), the finalized technology choices are documented in [TECH_STACK.md](TECH_STACK.md), and local environment, dependency, and secret configuration are documented in [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md). Implementation will be built incrementally as part of Project 12, with deployment deferred.
+Tasks 1–7 complete, with the UI architecture updated: project scope and success criteria are documented in [PROJECT_SCOPE.md](PROJECT_SCOPE.md), the end-to-end user workflow is documented in [USER_WORKFLOW.md](USER_WORKFLOW.md), the finalized technology choices are documented in [TECH_STACK.md](TECH_STACK.md), local environment, dependency, and secret configuration are documented in [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md), and collaboration rules are documented in [CONTRIBUTING.md](CONTRIBUTING.md). Implementation will be built incrementally as part of Project 12, with deployment deferred.
+
+## Contributing
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes.
 
 ## Technology stack
 
