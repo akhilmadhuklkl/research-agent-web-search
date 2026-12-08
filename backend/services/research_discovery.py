@@ -1,0 +1,52 @@
+"""Orchestrate query planning and source discovery."""
+
+from dataclasses import dataclass
+from typing import Protocol
+from urllib.parse import urlsplit, urlunsplit
+
+from backend.services.query_planner import QueryPlan
+from src.models import Source
+
+
+class QueryPlanner(Protocol):
+    def plan(self, question: str) -> QueryPlan: ...
+
+
+class SearchClient(Protocol):
+    def search(self, query: str, max_results: int | None = None) -> list[Source]: ...
+
+
+@dataclass
+class DiscoveryResult:
+    """Sources discovered for a question and the queries that found them."""
+
+    queries: list[str]
+    sources: list[Source]
+
+
+def normalize_url(url: str) -> str:
+    """Normalize URLs for duplicate detection without changing displayed URLs."""
+    parts = urlsplit(url.strip())
+    path = parts.path.rstrip("/") or "/"
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), path, parts.query, ""))
+
+
+class ResearchDiscovery:
+    """Run query planning and search while deduplicating source URLs."""
+
+    def __init__(self, planner: QueryPlanner, search_client: SearchClient):
+        self.planner = planner
+        self.search_client = search_client
+
+    def discover(self, question: str, max_results_per_query: int | None = None) -> DiscoveryResult:
+        """Generate queries, search each one, and return unique sources."""
+        plan = self.planner.plan(question)
+        sources: list[Source] = []
+        seen_urls: set[str] = set()
+        for query in plan.queries:
+            for source in self.search_client.search(query, max_results_per_query):
+                normalized = normalize_url(source.url)
+                if normalized not in seen_urls:
+                    seen_urls.add(normalized)
+                    sources.append(source)
+        return DiscoveryResult(queries=plan.queries, sources=sources)
