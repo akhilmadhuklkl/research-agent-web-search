@@ -3,6 +3,14 @@ import { FormEvent, useState } from "react";
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
 
+const workflowSteps = [
+  "Plan focused search queries",
+  "Search and rank sources",
+  "Read and clean pages",
+  "Extract supported evidence",
+  "Write a cited report",
+];
+
 export function App() {
   const [question, setQuestion] = useState("");
   const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
@@ -45,6 +53,23 @@ export function App() {
             Question captured: “{submittedQuestion}”
           </div>
         )}
+        <section className="progress-card" aria-labelledby="progress-title">
+          <div className="progress-heading">
+            <div>
+              <span className="eyebrow">Pipeline preview</span>
+              <h2 id="progress-title">Research stages</h2>
+            </div>
+            <span className="step-count">0/{workflowSteps.length}</span>
+          </div>
+          <ol className="progress-list">
+            {workflowSteps.map((step) => (
+              <li key={step} className="progress-step pending">
+                <span className="step-marker" aria-hidden="true">○</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
       </section>
     </main>
   );
