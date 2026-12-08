@@ -18,6 +18,13 @@ class FetchedPage:
 
 
 @dataclass
+class CleanedPage:
+    url: str
+    title: str
+    text: str
+
+
+@dataclass
 class Evidence:
     claim: str
     source_url: str
