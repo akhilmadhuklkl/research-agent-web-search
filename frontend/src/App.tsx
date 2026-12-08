@@ -70,6 +70,34 @@ export function App() {
             ))}
           </ol>
         </section>
+        <section className="workspace-grid" aria-label="Research output">
+          <article className="output-card report-card" aria-labelledby="report-title">
+            <div className="card-heading">
+              <div>
+                <span className="eyebrow">Your synthesis</span>
+                <h2 id="report-title">Research report</h2>
+              </div>
+              <span className="card-badge">Markdown</span>
+            </div>
+            <div className="empty-state">
+              <span className="empty-icon" aria-hidden="true">✦</span>
+              <h3>Your report will appear here</h3>
+              <p>Start a research run to turn verified evidence into a clear, cited answer.</p>
+            </div>
+          </article>
+          <aside className="output-card sources-card" aria-labelledby="sources-title">
+            <div className="card-heading">
+              <div>
+                <span className="eyebrow">Evidence trail</span>
+                <h2 id="sources-title">Sources</h2>
+              </div>
+              <span className="card-badge">0 found</span>
+            </div>
+            <div className="source-empty">
+              <p>Trusted sources and supporting excerpts will collect here.</p>
+            </div>
+          </aside>
+        </section>
       </section>
     </main>
   );

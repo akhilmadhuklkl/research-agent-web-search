@@ -47,3 +47,14 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .progress-list { display: grid; gap: 0.7rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
 .progress-step { display: flex; align-items: center; gap: 0.75rem; color: #737b9d; font-size: 0.9rem; }
 .step-marker { display: grid; width: 1.45rem; height: 1.45rem; place-items: center; border: 1px solid #586080; border-radius: 50%; color: #7d86ad; font-size: 0.9rem; }
+.workspace-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.8fr); gap: 1rem; margin-top: 1rem; }
+.output-card { min-height: 230px; border: 1px solid #ffffff18; border-radius: 22px; background: #111426aa; padding: 1.25rem; }
+.card-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.card-heading h2 { margin: 0.45rem 0 0; font-size: 1.25rem; letter-spacing: -0.03em; }
+.card-badge { border: 1px solid #ffffff18; border-radius: 999px; padding: 0.35rem 0.55rem; color: #8e96b7; font-size: 0.72rem; white-space: nowrap; }
+.empty-state { display: grid; place-items: center; padding: 2.2rem 1rem 1rem; text-align: center; }
+.empty-icon { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 12px; background: #252c59; color: #b7c0ff; font-size: 1.2rem; }
+.empty-state h3 { margin: 1rem 0 0.35rem; font-size: 1rem; }
+.empty-state p, .source-empty p { margin: 0; color: #7f87a7; font-size: 0.88rem; line-height: 1.5; }
+.source-empty { display: grid; min-height: 150px; place-items: center; padding: 1.5rem 0.6rem; text-align: center; }
+@media (max-width: 700px) { .workspace-grid { grid-template-columns: 1fr; } }
