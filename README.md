@@ -13,7 +13,7 @@ An AI research assistant that searches the web, extracts evidence, and writes a 
 
 ## Project status
 
-Starter repository created. Implementation will be built incrementally as part of Project 12.
+Task 1 complete: project scope and success criteria are documented in [PROJECT_SCOPE.md](PROJECT_SCOPE.md). Implementation will be built incrementally as part of Project 12, with deployment deferred.
 
 ## Proposed stack
 
