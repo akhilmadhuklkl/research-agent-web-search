@@ -26,7 +26,7 @@ The minimum viable product must allow a user to:
 6. Extract factual claims with supporting text and source URLs.
 7. Detect missing evidence or conflicting sources.
 8. Generate a short Markdown report with numbered, clickable citations.
-9. View the report and its sources in a Streamlit interface.
+9. View the report and its sources in a custom React and TypeScript interface backed by a FastAPI API.
 10. Save the report locally as a Markdown file.
 
 ## Explicit boundaries

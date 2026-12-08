@@ -1,7 +1,8 @@
 beautifulsoup4
+fastapi
 openai
 python-dotenv
 pytest
 requests
 ruff
-streamlit
+uvicorn[standard]

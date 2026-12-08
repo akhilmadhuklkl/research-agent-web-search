@@ -33,7 +33,7 @@ The system must reject an empty question and should warn the user when the input
 
 Before spending API credits, the system checks that the question is present, readable, and within the supported scope. It should not attempt to provide professional advice or make decisions for the user.
 
-The interface should show a clear message if the question is invalid. A validation failure should not create a report or call external providers.
+The React interface should show a clear message if the question is invalid. A validation failure should not create a report or call external providers.
 
 ## Step 3: The system plans searches
 
@@ -79,7 +79,7 @@ Every important claim should have a citation immediately beside it. The report s
 
 ## Step 10: The interface shows the result
 
-The interface displays the report, citation links, source metadata, warnings, and a brief run summary. The user should be able to see whether the report completed normally or whether the agent encountered partial failures.
+The React interface displays the report, citation links, source metadata, warnings, and a brief run summary. The FastAPI backend provides the research state and results through JSON responses. The user should be able to see whether the report completed normally or whether the agent encountered partial failures.
 
 Suggested run summary:
 

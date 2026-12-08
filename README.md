@@ -13,7 +13,7 @@ An AI research assistant that searches the web, extracts evidence, and writes a 
 
 ## Project status
 
-Tasks 1–6 complete: project scope and success criteria are documented in [PROJECT_SCOPE.md](PROJECT_SCOPE.md), the end-to-end user workflow is documented in [USER_WORKFLOW.md](USER_WORKFLOW.md), the finalized technology choices are documented in [TECH_STACK.md](TECH_STACK.md), and local environment, dependency, and secret configuration are documented in [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md). Implementation will be built incrementally as part of Project 12, with deployment deferred.
+Tasks 1–6 complete, with the UI architecture updated: project scope and success criteria are documented in [PROJECT_SCOPE.md](PROJECT_SCOPE.md), the end-to-end user workflow is documented in [USER_WORKFLOW.md](USER_WORKFLOW.md), the finalized technology choices are documented in [TECH_STACK.md](TECH_STACK.md), and local environment, dependency, and secret configuration are documented in [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md). Implementation will be built incrementally as part of Project 12, with deployment deferred.
 
 ## Technology stack
 
@@ -22,7 +22,8 @@ Tasks 1–6 complete: project scope and success criteria are documented in [PROJ
 - Tavily Search API
 - BeautifulSoup
 - Requests
-- Streamlit
+- FastAPI and Uvicorn
+- React, TypeScript, and Vite
 - pytest and Ruff
 
 ## Local setup
@@ -31,7 +32,7 @@ Tasks 1–6 complete: project scope and success criteria are documented in [PROJ
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-streamlit run app.py
+uvicorn backend.main:app --reload
 ```
 
 ## Design principles
