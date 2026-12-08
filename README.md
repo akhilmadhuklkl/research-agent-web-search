@@ -41,6 +41,11 @@ uvicorn backend.main:app --reload
 
 In a second terminal, run the frontend with `npm install` and `npm run dev` from `frontend/`.
 
+The backend currently exposes:
+
+- `GET /health` for service checks
+- `POST /api/research` for accepting a validated research question
+
 ## Project structure
 
 ```text
