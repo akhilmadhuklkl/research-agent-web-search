@@ -4,7 +4,9 @@ export type ResearchRunAccepted = {
   question: string;
 };
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+const API_BASE_URL =
+  (globalThis as { __RESEARCH_API_BASE_URL__?: string }).__RESEARCH_API_BASE_URL__ ??
+  "http://localhost:8010";
 
 export async function createResearchRun(question: string): Promise<ResearchRunAccepted> {
   const response = await fetch(`${API_BASE_URL}/api/research`, {
