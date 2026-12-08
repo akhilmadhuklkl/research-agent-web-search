@@ -39,4 +39,20 @@ The executable path should point to this project's `.venv\Scripts\python.exe`.
 deactivate
 ```
 
-Dependency installation is handled in the next task.
+## Install dependencies
+
+After activating the environment, install the declared packages:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Verify the installation:
+
+```powershell
+python -c "import bs4, dotenv, openai, pytest, requests, streamlit; print('Core imports: OK')"
+python -m pytest --version
+python -m ruff --version
+```
+
+The dependency installation is local to `.venv` and does not change the global Python installation.
