@@ -18,11 +18,11 @@ class PageCleaner:
             raise ValueError(f"Unsupported page content type: {page.content_type}")
 
         soup = BeautifulSoup(page.html, "html.parser")
+        title = soup.title.get_text(" ", strip=True) if soup.title else "Untitled page"
         for tag_name in self.REMOVED_TAGS:
             for tag in soup.find_all(tag_name):
                 tag.decompose()
 
-        title = soup.title.get_text(" ", strip=True) if soup.title else "Untitled page"
         text = soup.get_text(" ", strip=True)
         text = re.sub(r"\s+", " ", text).strip()
         return CleanedPage(url=page.url, title=title or "Untitled page", text=text)
