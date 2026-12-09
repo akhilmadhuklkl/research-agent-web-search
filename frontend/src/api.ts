@@ -11,6 +11,7 @@ export type ResearchRunAccepted = {
   evidence_failures: Array<Record<string, string>>;
   stages: string[];
   metrics: Record<string, number>;
+  audit_artifact?: Record<string, any>;
   quality?: { citation_coverage: number; supported_claims: number; rejected_evidence: number; conflicts: number; issues: number; trust: "high" | "review" | "low" };
 };
 

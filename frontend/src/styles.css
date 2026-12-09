@@ -102,6 +102,7 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .card-heading h2 { margin: 0.45rem 0 0; font-size: 1.25rem; letter-spacing: -0.03em; }
 .card-badge { border: 1px solid #ffffff18; border-radius: 999px; padding: 0.35rem 0.55rem; color: #8e96b7; font-size: 0.72rem; white-space: nowrap; }
 .download-button { border: 1px solid #ffffff24; border-radius: 999px; padding: 0.45rem 0.65rem; background: #252c59; color: #d9deff; cursor: pointer; font: inherit; font-size: 0.72rem; }
+.download-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 0.4rem; }
 .empty-state { display: grid; place-items: center; padding: 2.2rem 1rem 1rem; text-align: center; }
 .empty-icon { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 12px; background: #252c59; color: #b7c0ff; font-size: 1.2rem; }
 .empty-state h3 { margin: 1rem 0 0.35rem; font-size: 1rem; }

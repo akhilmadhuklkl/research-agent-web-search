@@ -80,6 +80,8 @@ The report view also shows a quality panel with citation coverage and a cautious
 
 Reports render grouped findings, highlighted citation markers, and validated source links for easier reading.
 
+Saved runs can be exported as both a Markdown report and a structured JSON audit artifact.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.

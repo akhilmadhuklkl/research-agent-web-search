@@ -93,6 +93,17 @@ export function App() {
     URL.revokeObjectURL(url);
   }
 
+  function downloadAudit() {
+    if (!result?.audit_artifact) return;
+    const blob = new Blob([JSON.stringify(result.audit_artifact, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "research-audit.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!isValid) return;
@@ -112,7 +123,7 @@ export function App() {
           getResearchHistory(state.history_id).then((saved) => {
             const artifact = saved.artifact ?? {};
             const conflicts = artifact.conflicts ?? [], sourceFailures = artifact.source_failures ?? [], evidenceFailures = artifact.evidence_failures ?? [];
-            setResult({ run_id: saved.run_id, status: "completed", question: saved.question, report_markdown: saved.report_markdown, report_path: saved.report_path, artifact_path: saved.artifact_path, source_urls: (artifact.sources ?? []).map((source: { url: string }) => source.url), conflicts, source_failures: sourceFailures, evidence_failures: evidenceFailures, stages: artifact.stages ?? [], metrics: saved.metrics ?? {}, quality: getQuality(artifact, conflicts, sourceFailures, evidenceFailures) });
+            setResult({ run_id: saved.run_id, status: "completed", question: saved.question, report_markdown: saved.report_markdown, report_path: saved.report_path, artifact_path: saved.artifact_path, source_urls: (artifact.sources ?? []).map((source: { url: string }) => source.url), conflicts, source_failures: sourceFailures, evidence_failures: evidenceFailures, stages: artifact.stages ?? [], metrics: saved.metrics ?? {}, quality: getQuality(artifact, conflicts, sourceFailures, evidenceFailures), audit_artifact: artifact });
             setRequestState("completed"); listResearchHistory().then(setHistory).catch(() => undefined);
           }).catch(() => {
             setRequestState("error");
@@ -154,6 +165,7 @@ export function App() {
         stages: artifact.stages ?? [],
         metrics: saved.metrics ?? {},
         quality: getQuality(artifact, conflicts, sourceFailures, evidenceFailures),
+        audit_artifact: artifact,
       });
       setSubmittedQuestion(saved.question);
       setRequestState("completed");
@@ -280,7 +292,7 @@ export function App() {
                 <span className="eyebrow">Your synthesis</span>
                 <h2 id="report-title">Research report</h2>
               </div>
-              {result ? <button className="download-button" type="button" onClick={downloadReport}>Download .md</button> : <span className="card-badge">Markdown</span>}
+              {result ? <div className="download-actions"><button className="download-button" type="button" onClick={downloadReport}>Download .md</button>{result.audit_artifact && <button className="download-button" type="button" onClick={downloadAudit}>Download audit .json</button>}</div> : <span className="card-badge">Markdown</span>}
             </div>
             {result ? <div className="report-content">{renderReport(result.report_markdown)}</div> : <div className="empty-state">
               <span className="empty-icon" aria-hidden="true">✦</span>
