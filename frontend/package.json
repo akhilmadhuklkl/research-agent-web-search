@@ -25,6 +25,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "esbuild-wasm": "^0.28.2",
     "jsdom": "^29.1.1",
+    "rollup": "npm:@rollup/wasm-node@^4.70.2",
     "vite": "^6.4.6",
     "vitest": "^5.1.2"
   }
