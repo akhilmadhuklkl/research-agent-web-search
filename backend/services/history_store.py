@@ -2,6 +2,8 @@
 
 import json
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -20,7 +22,7 @@ class ResearchHistoryStore:
 
     def _initialize(self) -> None:
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connection() as connection:
             connection.execute(
                 """CREATE TABLE IF NOT EXISTS research_runs (
                     run_id TEXT PRIMARY KEY,
@@ -42,7 +44,7 @@ class ResearchHistoryStore:
         status: str = "completed",
     ) -> str:
         run_id = str(uuid4())
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connection() as connection:
             connection.execute(
                 "INSERT INTO research_runs VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (
@@ -58,7 +60,7 @@ class ResearchHistoryStore:
         return run_id
 
     def list_recent(self, limit: int = 20) -> list[dict[str, Any]]:
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connection() as connection:
             connection.row_factory = sqlite3.Row
             rows = connection.execute(
                 "SELECT * FROM research_runs ORDER BY created_at DESC LIMIT ?", (limit,)
@@ -66,7 +68,7 @@ class ResearchHistoryStore:
         return [dict(row) | {"metrics": json.loads(row["metrics_json"])} for row in rows]
 
     def get(self, run_id: str) -> dict[str, Any] | None:
-        with sqlite3.connect(self.database_path) as connection:
+        with self._connection() as connection:
             connection.row_factory = sqlite3.Row
             row = connection.execute("SELECT * FROM research_runs WHERE run_id = ?", (run_id,)).fetchone()
         if row is None:
@@ -77,3 +79,13 @@ class ResearchHistoryStore:
         item["report_markdown"] = report_path.read_text(encoding="utf-8")
         item["artifact"] = json.loads(artifact_path.read_text(encoding="utf-8"))
         return item
+
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        """Manage both SQLite transactions and explicit connection cleanup."""
+        connection = sqlite3.connect(self.database_path)
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()

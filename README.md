@@ -104,6 +104,8 @@ The same workflow audits Python and frontend dependencies for high-severity know
 
 CI also publishes backend and frontend coverage reports as workflow artifacts for review.
 
+SQLite history access uses explicit connection cleanup so local test runs stay warning-free.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
