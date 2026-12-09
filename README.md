@@ -90,6 +90,8 @@ The local archive supports searching saved research questions and clearly report
 
 The interface includes keyboard focus indicators, screen-reader progress announcements, semantic pipeline labels, and reduced-motion support.
 
+Frontend component tests run with Vitest and Testing Library; on the current managed Windows environment, native Rollup loading is blocked by Application Control, so the test command requires an allowed Node native-binary policy.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
