@@ -38,7 +38,9 @@ class PageCleaner:
         except ImportError as exc:
             raise ValueError("PDF support requires the pypdf package") from exc
         reader = PdfReader(page.content)
-        text = "\n".join((pdf_page.extract_text() or "") for pdf_page in reader.pages).strip()
+        text = "\n".join(
+            f"[Page {index}]\n{pdf_page.extract_text() or ''}" for index, pdf_page in enumerate(reader.pages, start=1)
+        ).strip()
         if not text:
             raise ValueError("PDF contained no readable text")
         return CleanedPage(url=page.url, title=page.url.rsplit("/", 1)[-1] or "PDF document", text=text)

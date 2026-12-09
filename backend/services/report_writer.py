@@ -32,13 +32,16 @@ class EvidenceReportWriter:
         if evidence:
             for index, item in enumerate(evidence, start=1):
                 citation_number = citations.index(item.source_url) + 1
-                lines.append(f"- {item.claim} [{citation_number}]")
+                location = f", {item.location}" if item.location else ""
+                lines.append(f"- {item.claim} [{citation_number}{location}]")
         else:
             lines.append("No supported findings were extracted.")
 
         lines.extend(["", "## Sources", ""])
         if citations:
-            lines.extend(f"[{index}]: {url}" for index, url in enumerate(citations, start=1))
+            lines.extend(
+                f"[{index}]: {url}" for index, url in enumerate(citations, start=1)
+            )
         else:
             lines.append("No sources were available.")
 

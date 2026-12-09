@@ -31,3 +31,5 @@ class Evidence:
     source_url: str
     supporting_text: str
     confidence: str = "unknown"
+    location: str | None = None
+    source_title: str | None = None

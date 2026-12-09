@@ -23,3 +23,10 @@ def test_writer_reports_missing_evidence() -> None:
     draft = EvidenceReportWriter().write("An unanswered question", [])
     assert "No supported findings were extracted." in draft.markdown
     assert "No sources were available." in draft.markdown
+
+
+def test_writer_includes_evidence_location_in_citation() -> None:
+    draft = EvidenceReportWriter().write(
+        "A question", [Evidence("A claim", "https://one.example", "support", location="Page 2")]
+    )
+    assert "A claim [1, Page 2]" in draft.markdown

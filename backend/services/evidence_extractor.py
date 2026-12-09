@@ -18,6 +18,8 @@ class EvidenceRecord(BaseModel):
     source_url: str = Field(min_length=1)
     supporting_text: str = Field(min_length=1)
     confidence: Literal["high", "medium", "low"] = "medium"
+    location: str | None = None
+    source_title: str | None = None
 
     def to_evidence(self) -> Evidence:
         return Evidence(
@@ -25,6 +27,8 @@ class EvidenceRecord(BaseModel):
             source_url=self.source_url.strip(),
             supporting_text=self.supporting_text.strip(),
             confidence=self.confidence,
+            location=self.location.strip() if self.location else None,
+            source_title=self.source_title.strip() if self.source_title else None,
         )
 
 
@@ -65,7 +69,7 @@ class OpenAIEvidenceExtractor:
                     "content": (
                         f"Source URL: {page.url}\nSource title: {page.title}\n\n"
                         "Return JSON with an evidence array. Each item must contain claim, source_url, "
-                        "supporting_text, and confidence (high, medium, or low). If there is no support, "
+                        "supporting_text, confidence (high, medium, or low), and optional location. If there is no support, "
                         "return an empty evidence array.\n\nPage text:\n"
                         f"{page.text}"
                     ),
@@ -77,4 +81,7 @@ class OpenAIEvidenceExtractor:
             raise ValueError("Model returned empty evidence")
         payload = json.loads(content)
         records = payload if isinstance(payload, list) else payload.get("evidence", [])
-        return parse_evidence_records(records, page.url)
+        evidence = parse_evidence_records(records, page.url)
+        for item in evidence:
+            item.source_title = item.source_title or page.title
+        return evidence
