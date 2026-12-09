@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { createResearchRun, listResearchHistory, ResearchHistoryItem, ResearchRunAccepted } from "./api";
+import { createResearchRun, getResearchHistory, listResearchHistory, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -68,6 +68,31 @@ export function App() {
     }
   }
 
+  async function openHistory(runId: string) {
+    try {
+      const saved = await getResearchHistory(runId);
+      const artifact = saved.artifact ?? {};
+      setResult({
+        run_id: saved.run_id,
+        status: "completed",
+        question: saved.question,
+        report_markdown: saved.report_markdown,
+        report_path: saved.report_path,
+        artifact_path: saved.artifact_path,
+        source_urls: (artifact.sources ?? []).map((source: { url: string }) => source.url),
+        conflicts: artifact.conflicts ?? [],
+        source_failures: artifact.source_failures ?? [],
+        evidence_failures: artifact.evidence_failures ?? [],
+        stages: artifact.stages ?? [],
+        metrics: saved.metrics ?? {},
+      });
+      setSubmittedQuestion(saved.question);
+      setRequestState("completed");
+    } catch {
+      setRequestError("The saved research run could not be opened.");
+    }
+  }
+
   return (
     <main className="shell">
       <div className="app-frame">
@@ -120,7 +145,7 @@ export function App() {
         {result && <p className="save-note">Saved locally as <code>{result.report_path}</code> with audit data in <code>{result.artifact_path}</code>.</p>}
         {history.length > 0 && <section className="history-card" aria-labelledby="history-title">
           <div className="card-heading"><div><span className="eyebrow">Local archive</span><h2 id="history-title">Recent research</h2></div><span className="card-badge">{history.length} runs</span></div>
-          <ul className="history-list">{history.slice(0, 5).map((item) => <li key={item.run_id}><span>{item.question}</span><small>{item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul>
+          <ul className="history-list">{history.slice(0, 5).map((item) => <li key={item.run_id}><button type="button" onClick={() => openHistory(item.run_id)}>{item.question}</button><small>{item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul>
         </section>}
         <section className="progress-card" aria-labelledby="progress-title">
           <div className="progress-heading">

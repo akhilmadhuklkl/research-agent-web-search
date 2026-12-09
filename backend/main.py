@@ -84,3 +84,12 @@ def get_research_history(limit: int = 20) -> list[ResearchHistoryItem]:
     if limit < 1 or limit > 100:
         raise HTTPException(status_code=422, detail="History limit must be between 1 and 100")
     return [ResearchHistoryItem(**item) for item in _history_store.list_recent(limit)]
+
+
+@app.get("/api/history/{run_id}")
+def get_saved_research_run(run_id: str) -> dict:
+    """Return a saved report and its structured artifact."""
+    item = _history_store.get(run_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Research run was not found")
+    return item

@@ -64,3 +64,16 @@ class ResearchHistoryStore:
                 "SELECT * FROM research_runs ORDER BY created_at DESC LIMIT ?", (limit,)
             ).fetchall()
         return [dict(row) | {"metrics": json.loads(row["metrics_json"])} for row in rows]
+
+    def get(self, run_id: str) -> dict[str, Any] | None:
+        with sqlite3.connect(self.database_path) as connection:
+            connection.row_factory = sqlite3.Row
+            row = connection.execute("SELECT * FROM research_runs WHERE run_id = ?", (run_id,)).fetchone()
+        if row is None:
+            return None
+        item = dict(row) | {"metrics": json.loads(row["metrics_json"])}
+        report_path = Path(item["report_path"])
+        artifact_path = Path(item["artifact_path"])
+        item["report_markdown"] = report_path.read_text(encoding="utf-8")
+        item["artifact"] = json.loads(artifact_path.read_text(encoding="utf-8"))
+        return item

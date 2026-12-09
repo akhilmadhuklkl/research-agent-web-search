@@ -46,3 +46,9 @@ export async function listResearchHistory(): Promise<ResearchHistoryItem[]> {
   if (!response.ok) throw new Error(`History request failed with status ${response.status}`);
   return response.json() as Promise<ResearchHistoryItem[]>;
 }
+
+export async function getResearchHistory(runId: string): Promise<Record<string, any>> {
+  const response = await fetch(`${API_BASE_URL}/api/history/${runId}`);
+  if (!response.ok) throw new Error(`Saved run request failed with status ${response.status}`);
+  return response.json() as Promise<Record<string, any>>;
+}

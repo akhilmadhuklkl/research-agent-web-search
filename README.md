@@ -62,6 +62,8 @@ Completed local runs are indexed in SQLite at `reports/research_history.db` for 
 
 Recent history is available through `GET /api/history` and appears in the frontend local archive panel.
 
+Saved runs can be reopened through `GET /api/history/{run_id}` without spending provider quota.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
