@@ -70,7 +70,14 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .source-empty { display: grid; min-height: 150px; place-items: center; padding: 1.5rem 0.6rem; text-align: center; }
 .progress-step.complete { color: #c9d0ff; }
 .progress-step.complete .step-marker { border-color: #9eacff; background: #30396f; color: #e1e5ff; }
-.report-content { max-height: 420px; overflow: auto; margin: 1.25rem 0 0; white-space: pre-wrap; color: #d9def7; font: 0.88rem/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.report-content { max-height: 420px; overflow: auto; margin: 1.25rem 0 0; color: #d9def7; font-size: 0.88rem; line-height: 1.65; }
+.report-content h3 { margin: 0 0 1rem; color: #f0f2ff; font-size: 1.25rem; }
+.report-content h4 { margin: 1.25rem 0 0.5rem; color: #b9c2ff; font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.report-content li { margin: 0.45rem 0 0.45rem 1.1rem; }
+.report-content p { margin: 0.45rem 0; color: #c4c9e4; font-size: 0.88rem; }
+.report-content a { color: #b9c2ff; overflow-wrap: anywhere; }
+.report-source { font-size: 0.78rem !important; }
+.report-spacer { display: block; height: 0.35rem; }
 .source-list { display: grid; gap: 0.8rem; margin: 1.25rem 0; padding: 0; list-style: none; }
 .source-list li { display: flex; gap: 0.6rem; align-items: start; color: #8e96b7; font-size: 0.78rem; line-height: 1.45; }
 .source-list li span { flex: 0 0 auto; display: grid; width: 1.35rem; height: 1.35rem; place-items: center; border-radius: 50%; background: #252c59; color: #d9deff; }

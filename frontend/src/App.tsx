@@ -12,6 +12,19 @@ const workflowSteps = [
   "Write a cited report",
 ];
 
+function renderReport(markdown: string) {
+  return markdown.split("\n").map((line, index) => {
+    if (line.startsWith("# ")) return <h3 key={index}>{line.slice(2)}</h3>;
+    if (line.startsWith("## ")) return <h4 key={index}>{line.slice(3)}</h4>;
+    if (line.startsWith("- ")) return <li key={index}>{line.slice(2)}</li>;
+    if (/^\[\d+\]: /.test(line)) {
+      const [label, url] = line.split(": ");
+      return <p className="report-source" key={index}><strong>{label}</strong> <a href={url} target="_blank" rel="noreferrer">{url}</a></p>;
+    }
+    return line.trim() ? <p key={index}>{line}</p> : <span className="report-spacer" key={index} />;
+  });
+}
+
 export function App() {
   const [question, setQuestion] = useState("");
   const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
@@ -124,7 +137,7 @@ export function App() {
               </div>
               {result ? <button className="download-button" type="button" onClick={downloadReport}>Download .md</button> : <span className="card-badge">Markdown</span>}
             </div>
-            {result ? <pre className="report-content">{result.report_markdown}</pre> : <div className="empty-state">
+            {result ? <div className="report-content">{renderReport(result.report_markdown)}</div> : <div className="empty-state">
               <span className="empty-icon" aria-hidden="true">✦</span>
               <h3>Your report will appear here</h3>
               <p>Start a research run to turn verified evidence into a clear, cited answer.</p>
