@@ -1,0 +1,58 @@
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from fastapi import HTTPException
+
+from backend import main
+from backend.schemas import ResearchRequest
+from backend.services.evidence_collection import EvidenceCollectionResult
+from backend.services.research_discovery import DiscoveryResult
+from backend.services.source_processing import SourceProcessingResult
+from src.models import Source
+
+
+def fake_result() -> SimpleNamespace:
+    return SimpleNamespace(
+        markdown="# Report\n",
+        report_path=Path("reports/report.md"),
+        discovery=DiscoveryResult(["focused query"], [Source("Source", "https://example.test")]),
+        processing=SourceProcessingResult([], []),
+        collection=EvidenceCollectionResult([], []),
+        conflicts=[],
+        stages=["discovery", "report"],
+        metrics={"queries": 1, "sources": 1, "duration_seconds": 0.1},
+    )
+
+
+class FakePipeline:
+    def run(self, question: str) -> SimpleNamespace:
+        assert question == "What should we research?"
+        return fake_result()
+
+
+def test_research_route_maps_pipeline_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main, "build_pipeline", lambda: FakePipeline())
+    response = main.create_research_run(ResearchRequest(question="What should we research?"))
+
+    assert response.status == "completed"
+    assert response.report_markdown == "# Report\n"
+    assert response.source_urls == ["https://example.test"]
+    assert response.metrics["sources"] == 1
+
+
+def test_research_route_translates_pipeline_value_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FailedPipeline:
+        def run(self, question: str) -> SimpleNamespace:
+            raise ValueError("no readable pages")
+
+    monkeypatch.setattr(main, "build_pipeline", lambda: FailedPipeline())
+    with pytest.raises(HTTPException) as error:
+        main.create_research_run(ResearchRequest(question="What should we research?"))
+    assert error.value.status_code == 422
+    assert error.value.detail == "no readable pages"
+
+
+def test_request_model_rejects_short_questions() -> None:
+    with pytest.raises(ValueError):
+        ResearchRequest(question="too short")
