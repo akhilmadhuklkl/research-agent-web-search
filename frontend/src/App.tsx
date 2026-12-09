@@ -11,6 +11,7 @@ const workflowSteps = [
   "Extract supported evidence",
   "Write a cited report",
 ];
+const workflowStageGroups = [["discovery"], ["processing"], ["extraction"], ["validation"], ["conflicts", "report"]];
 
 function renderReport(markdown: string) {
   return markdown.split("\n").map((line, index) => {
@@ -41,6 +42,7 @@ export function App() {
   const showQuestionError = question.length > 0 && !isValid;
   const summaryMetrics = result?.metrics ?? liveProgress?.metrics ?? {};
   const summaryStatus = requestState === "submitting" ? "Running" : requestState === "completed" ? "Completed" : requestState === "cancelled" ? "Cancelled" : requestState === "error" ? "Needs attention" : "Ready";
+  const completedWorkflowSteps = result ? workflowSteps.length : workflowStageGroups.filter((group) => group.every((stage) => liveProgress?.stages.includes(stage))).length;
 
   useEffect(() => {
     listResearchHistory().then(setHistory).catch(() => setHistory([]));
@@ -210,15 +212,18 @@ export function App() {
               <span className="eyebrow">Pipeline preview</span>
               <h2 id="progress-title">Research stages</h2>
             </div>
-            <span className="step-count">{result ? `${result.stages.length}/${workflowSteps.length}` : `${liveProgress?.stages.length ?? 0}/${workflowSteps.length}`}</span>
+            <span className="step-count">{completedWorkflowSteps}/{workflowSteps.length}</span>
           </div>
           <ol className="progress-list">
-            {workflowSteps.map((step) => (
-              <li key={step} className={`progress-step ${result || (liveProgress?.stages.includes(["discovery", "processing", "extraction", "validation", "conflicts", "report"][workflowSteps.indexOf(step)]) ?? false) ? "complete" : liveProgress?.current_stage ? "active" : "pending"}`}>
-                <span className="step-marker" aria-hidden="true">{result || (liveProgress?.stages.includes(["discovery", "processing", "extraction", "validation", "conflicts", "report"][workflowSteps.indexOf(step)]) ?? false) ? "✓" : "○"}</span>
+            {workflowSteps.map((step, index) => {
+              const stages = workflowStageGroups[index];
+              const complete = result !== null || stages.every((stage) => liveProgress?.stages.includes(stage));
+              const active = !complete && stages.includes(liveProgress?.current_stage ?? "");
+              return <li key={step} className={`progress-step ${complete ? "complete" : active ? "active" : "pending"}`}>
+                <span className="step-marker" aria-hidden="true">{complete ? "✓" : "○"}</span>
                 <span>{step}</span>
-              </li>
-            ))}
+              </li>;
+            })}
           </ol>
         </section>
         <section className="workspace-grid" aria-label="Research output">
