@@ -11,6 +11,7 @@ export type ResearchRunAccepted = {
   evidence_failures: Array<Record<string, string>>;
   stages: string[];
   metrics: Record<string, number>;
+  quality?: { citation_coverage: number; supported_claims: number; rejected_evidence: number; conflicts: number; issues: number; trust: "high" | "review" | "low" };
 };
 
 export type ResearchHistoryItem = {

@@ -26,6 +26,15 @@ function renderReport(markdown: string) {
   });
 }
 
+function getQuality(artifact: Record<string, any>, conflicts: Array<Record<string, string>>, sourceFailures: Array<Record<string, string>>, evidenceFailures: Array<Record<string, string>>) {
+  const evidence = Array.isArray(artifact.evidence) ? artifact.evidence : [];
+  const supportedClaims = evidence.filter((item: Record<string, string>) => Boolean(item.source_url && item.supporting_text)).length;
+  const citationCoverage = evidence.length ? supportedClaims / evidence.length : 1;
+  const issues = sourceFailures.length + evidenceFailures.length;
+  const trust = citationCoverage >= 0.9 && issues === 0 && conflicts.length === 0 ? "high" : citationCoverage >= 0.75 ? "review" : "low";
+  return { citation_coverage: Math.round(citationCoverage * 100), supported_claims: supportedClaims, rejected_evidence: evidenceFailures.length, conflicts: conflicts.length, issues, trust } as const;
+}
+
 export function App() {
   const [question, setQuestion] = useState("");
   const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
@@ -77,7 +86,8 @@ export function App() {
         if (state.status === "completed" && state.history_id) {
           getResearchHistory(state.history_id).then((saved) => {
             const artifact = saved.artifact ?? {};
-            setResult({ run_id: saved.run_id, status: "completed", question: saved.question, report_markdown: saved.report_markdown, report_path: saved.report_path, artifact_path: saved.artifact_path, source_urls: (artifact.sources ?? []).map((source: { url: string }) => source.url), conflicts: artifact.conflicts ?? [], source_failures: artifact.source_failures ?? [], evidence_failures: artifact.evidence_failures ?? [], stages: artifact.stages ?? [], metrics: saved.metrics ?? {} });
+            const conflicts = artifact.conflicts ?? [], sourceFailures = artifact.source_failures ?? [], evidenceFailures = artifact.evidence_failures ?? [];
+            setResult({ run_id: saved.run_id, status: "completed", question: saved.question, report_markdown: saved.report_markdown, report_path: saved.report_path, artifact_path: saved.artifact_path, source_urls: (artifact.sources ?? []).map((source: { url: string }) => source.url), conflicts, source_failures: sourceFailures, evidence_failures: evidenceFailures, stages: artifact.stages ?? [], metrics: saved.metrics ?? {}, quality: getQuality(artifact, conflicts, sourceFailures, evidenceFailures) });
             setRequestState("completed"); listResearchHistory().then(setHistory).catch(() => undefined);
           }).catch(() => {
             setRequestState("error");
@@ -104,6 +114,7 @@ export function App() {
     try {
       const saved = await getResearchHistory(runId);
       const artifact = saved.artifact ?? {};
+      const conflicts = artifact.conflicts ?? [], sourceFailures = artifact.source_failures ?? [], evidenceFailures = artifact.evidence_failures ?? [];
       setResult({
         run_id: saved.run_id,
         status: "completed",
@@ -112,11 +123,12 @@ export function App() {
         report_path: saved.report_path,
         artifact_path: saved.artifact_path,
         source_urls: (artifact.sources ?? []).map((source: { url: string }) => source.url),
-        conflicts: artifact.conflicts ?? [],
-        source_failures: artifact.source_failures ?? [],
-        evidence_failures: artifact.evidence_failures ?? [],
+        conflicts,
+        source_failures: sourceFailures,
+        evidence_failures: evidenceFailures,
         stages: artifact.stages ?? [],
         metrics: saved.metrics ?? {},
+        quality: getQuality(artifact, conflicts, sourceFailures, evidenceFailures),
       });
       setSubmittedQuestion(saved.question);
       setRequestState("completed");
@@ -198,6 +210,16 @@ export function App() {
             <div><span>Duration</span><strong>{summaryMetrics.duration_seconds !== undefined ? `${summaryMetrics.duration_seconds}s` : "in progress"}</strong></div>
             <div><span>Conflicts</span><strong>{result ? result.conflicts.length : "—"}</strong></div>
             <div><span>Issues</span><strong>{result ? result.source_failures.length + result.evidence_failures.length : "—"}</strong></div>
+          </div>
+        </section>}
+        {result?.quality && <section className="quality-card" aria-labelledby="quality-title">
+          <div className="card-heading"><div><span className="eyebrow">Evidence review</span><h2 id="quality-title">Report quality</h2></div><span className={`trust-badge trust-${result.quality.trust}`}>{result.quality.trust === "high" ? "Ready to use" : result.quality.trust === "review" ? "Review first" : "Low confidence"}</span></div>
+          <div className="quality-grid">
+            <div><strong>{result.quality.citation_coverage}%</strong><span>Citation coverage</span></div>
+            <div><strong>{result.quality.supported_claims}</strong><span>Supported claims</span></div>
+            <div><strong>{result.quality.rejected_evidence}</strong><span>Rejected evidence</span></div>
+            <div><strong>{result.quality.conflicts}</strong><span>Conflicts</span></div>
+            <div><strong>{result.quality.issues}</strong><span>Total issues</span></div>
           </div>
         </section>}
         {result && <p className="save-note">Saved locally as <code>{result.report_path}</code> with audit data in <code>{result.artifact_path}</code>.</p>}
