@@ -39,6 +39,8 @@ export function App() {
   const trimmedQuestion = question.trim();
   const isValid = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
   const showQuestionError = question.length > 0 && !isValid;
+  const summaryMetrics = result?.metrics ?? liveProgress?.metrics ?? {};
+  const summaryStatus = requestState === "submitting" ? "Running" : requestState === "completed" ? "Completed" : requestState === "cancelled" ? "Cancelled" : requestState === "error" ? "Needs attention" : "Ready";
 
   useEffect(() => {
     listResearchHistory().then(setHistory).catch(() => setHistory([]));
@@ -183,6 +185,19 @@ export function App() {
           <span><strong>{result.metrics.evidence_records}</strong> evidence</span>
           <span><strong>{result.metrics.duration_seconds}s</strong> duration</span>
         </div>}
+        {(result || liveProgress) && <section className="observability-card" aria-labelledby="observability-title">
+          <div className="card-heading"><div><span className="eyebrow">Run observability</span><h2 id="observability-title">Research summary</h2></div><span className={`run-status status-${requestState}`}>{summaryStatus}</span></div>
+          <div className="observability-grid">
+            <div><span>Current stage</span><strong>{liveProgress?.current_stage ?? (result ? "report saved" : "waiting")}</strong></div>
+            <div><span>Queries</span><strong>{summaryMetrics.queries ?? "—"}</strong></div>
+            <div><span>Sources</span><strong>{summaryMetrics.sources ?? result?.source_urls.length ?? "—"}</strong></div>
+            <div><span>Pages</span><strong>{summaryMetrics.pages_processed ?? "—"}</strong></div>
+            <div><span>Evidence</span><strong>{summaryMetrics.evidence_records ?? "—"}</strong></div>
+            <div><span>Duration</span><strong>{summaryMetrics.duration_seconds !== undefined ? `${summaryMetrics.duration_seconds}s` : "in progress"}</strong></div>
+            <div><span>Conflicts</span><strong>{result ? result.conflicts.length : "—"}</strong></div>
+            <div><span>Issues</span><strong>{result ? result.source_failures.length + result.evidence_failures.length : "—"}</strong></div>
+          </div>
+        </section>}
         {result && <p className="save-note">Saved locally as <code>{result.report_path}</code> with audit data in <code>{result.artifact_path}</code>.</p>}
         {result && <form className="follow-up-form" onSubmit={handleFollowUp}><label htmlFor="follow-up-question">Ask a follow-up</label><div><input id="follow-up-question" value={followUp} onChange={(event) => setFollowUp(event.target.value)} placeholder="What should we investigate next?" /><button type="submit" disabled={followUp.trim().length < MIN_QUESTION_LENGTH || requestState === "submitting"}>Research</button></div></form>}
         {history.length > 0 && <section className="history-card" aria-labelledby="history-title">

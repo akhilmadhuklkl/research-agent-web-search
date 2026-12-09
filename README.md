@@ -74,6 +74,8 @@ The frontend now uses the asynchronous endpoint for new research runs and loads 
 
 Active asynchronous runs can be cancelled from the frontend; cancellation is cooperative and takes effect between pipeline stages.
 
+Completed runs also include an observability summary in the UI with timing, counts, conflicts, and recorded issues.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
