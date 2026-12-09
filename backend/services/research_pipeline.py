@@ -12,6 +12,7 @@ from backend.services.evidence_collection import (
     EvidenceFailure,
 )
 from backend.services.evidence_validator import EvidenceValidator
+from backend.services.history_store import ResearchHistoryStore
 from backend.services.report_store import MarkdownReportStore
 from backend.services.report_writer import EvidenceReportWriter
 from backend.services.research_discovery import DiscoveryResult, ResearchDiscovery
@@ -51,6 +52,7 @@ class ResearchPipeline:
         store: MarkdownReportStore | None = None,
         validator: EvidenceValidator | None = None,
         artifact_store: RunArtifactStore | None = None,
+        history_store: ResearchHistoryStore | None = None,
     ):
         self.discovery = discovery
         self.processor = processor
@@ -60,6 +62,7 @@ class ResearchPipeline:
         self.store = store or MarkdownReportStore()
         self.validator = validator or EvidenceValidator()
         self.artifact_store = artifact_store or RunArtifactStore()
+        self.history_store = history_store or ResearchHistoryStore()
 
     def run(self, question: str) -> ResearchRunResult:
         started = perf_counter()
@@ -106,6 +109,7 @@ class ResearchPipeline:
         }
         artifact["metrics"] = metrics
         artifact_path = self.artifact_store.save(question, artifact)
+        self.history_store.record(question, report_path, artifact_path, metrics)
         return ResearchRunResult(
             question=question,
             discovery=discovery,

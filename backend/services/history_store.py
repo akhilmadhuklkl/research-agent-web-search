@@ -1,0 +1,66 @@
+"""Store local research-run metadata in SQLite."""
+
+import json
+import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+from src.config import Settings, get_settings
+
+
+class ResearchHistoryStore:
+    """Persist lightweight run metadata without storing secrets or page contents."""
+
+    def __init__(self, settings: Settings | None = None, database_path: Path | None = None):
+        self.settings = settings or get_settings()
+        self.database_path = database_path or self.settings.reports_path / "research_history.db"
+        self._initialize()
+
+    def _initialize(self) -> None:
+        self.database_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(self.database_path) as connection:
+            connection.execute(
+                """CREATE TABLE IF NOT EXISTS research_runs (
+                    run_id TEXT PRIMARY KEY,
+                    question TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    report_path TEXT NOT NULL,
+                    artifact_path TEXT NOT NULL,
+                    metrics_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )"""
+            )
+
+    def record(
+        self,
+        question: str,
+        report_path: Path,
+        artifact_path: Path,
+        metrics: dict[str, int | float],
+        status: str = "completed",
+    ) -> str:
+        run_id = str(uuid4())
+        with sqlite3.connect(self.database_path) as connection:
+            connection.execute(
+                "INSERT INTO research_runs VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    run_id,
+                    question,
+                    status,
+                    str(report_path),
+                    str(artifact_path),
+                    json.dumps(metrics),
+                    datetime.now(UTC).isoformat(),
+                ),
+            )
+        return run_id
+
+    def list_recent(self, limit: int = 20) -> list[dict[str, Any]]:
+        with sqlite3.connect(self.database_path) as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(
+                "SELECT * FROM research_runs ORDER BY created_at DESC LIMIT ?", (limit,)
+            ).fetchall()
+        return [dict(row) | {"metrics": json.loads(row["metrics_json"])} for row in rows]
