@@ -149,4 +149,10 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .source-list a { color: #b9c2ff; overflow-wrap: anywhere; }
 .warning-panel { margin: 1rem 0; border-radius: 12px; padding: 0.8rem; background: #5a482955; color: #f0d49a; font-size: 0.78rem; line-height: 1.45; }
 .warning-panel p { margin: 0.45rem 0 0; color: #d9bf8d; font-size: 0.78rem; }
+.request-recovery { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.request-recovery button, .recovery-card button { border: 1px solid #ffffff24; border-radius: 999px; padding: 0.55rem 0.8rem; background: #252c59; color: #d9deff; cursor: pointer; font-weight: 700; font-size: 0.78rem; }
+.recovery-shell { display: grid; min-height: 100vh; place-items: center; padding: 1.5rem; background: #10121f; }
+.recovery-card { width: min(520px, 100%); border: 1px solid #ffffff22; border-radius: 24px; padding: 2rem; background: #171a2b; box-shadow: 0 24px 80px #00000055; }
+.recovery-card h1 { margin: 0.6rem 0; color: #f5f7ff; font-size: clamp(1.5rem, 4vw, 2.2rem); }
+.recovery-card p { color: #aeb5d2; line-height: 1.6; }
 @media (max-width: 700px) { .workspace-grid { grid-template-columns: 1fr; } .observability-grid, .quality-grid, .evaluation-averages, .diagnostic-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .evaluation-list li { display: grid; gap: 0.2rem; } .evaluation-list small { white-space: normal; } }

@@ -231,7 +231,7 @@ export function App() {
           {requestState === "submitting" && <button className="cancel-button" type="button" onClick={handleCancel}>Cancel research</button>}
           <div className="domain-controls"><input value={preferredDomains} onChange={(event) => setPreferredDomains(event.target.value)} placeholder="Preferred domains (optional)" aria-label="Preferred domains" /><input value={excludedDomains} onChange={(event) => setExcludedDomains(event.target.value)} placeholder="Exclude domains (optional)" aria-label="Exclude domains" /></div>
         </form>
-        {requestError && <p className="inline-message error-message" role="alert">{requestError}</p>}
+        {requestError && <div className="request-recovery"><p className="inline-message error-message" role="alert">{requestError}</p>{requestState === "error" && submittedQuestion && <button type="button" onClick={() => { setQuestion(submittedQuestion); setRequestState("idle"); setRequestError(null); }}>Retry research</button>}</div>}
         {submittedQuestion && (
           <div className="status-pill" role="status" aria-live="polite">
             {requestState === "completed" ? "Research complete" : requestState === "cancelled" ? "Research cancelled" : "Question captured"}: “{submittedQuestion}”

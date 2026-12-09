@@ -100,7 +100,9 @@ Frontend component tests run with Vitest and Testing Library. The project uses R
 
 The component suite covers validation, history search, diagnostics, async progress, cancellation, and completed report loading.
 
-The API-client suite covers request payloads, resource loading, HTTP failures, cancellation, and SSE parsing; frontend line coverage is currently 67.85%.
+The API-client suite covers request payloads, resource loading, HTTP failures, cancellation, and SSE parsing; frontend line coverage is currently 68.57%.
+
+The UI also has a global error boundary and a retry action for interrupted research requests, so recoverable local failures do not leave a blank screen.
 
 Backend smoke tests also exercise the asynchronous lifecycle through all pipeline stages, saved-result metadata, and provider-failure reporting without external API calls.
 
