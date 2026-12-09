@@ -1,7 +1,7 @@
 """In-process asynchronous research runs for local progress streaming."""
 
-from concurrent.futures import ThreadPoolExecutor
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 from typing import Any
 from uuid import uuid4
