@@ -21,7 +21,7 @@ User question
 
 ## Step 1: User enters a question
 
-The user enters a question in the Streamlit interface. The question should describe something they want to understand, compare, or investigate.
+The user enters a question in the custom React interface. The question should describe something they want to understand, compare, or investigate.
 
 Example:
 

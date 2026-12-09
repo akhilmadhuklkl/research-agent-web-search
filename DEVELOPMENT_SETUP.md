@@ -50,7 +50,7 @@ python -m pip install -r requirements.txt
 Verify the installation:
 
 ```powershell
-python -c "import bs4, dotenv, openai, pytest, requests, streamlit; print('Core imports: OK')"
+python -c "import bs4, dotenv, fastapi, openai, pytest, requests; print('Core imports: OK')"
 python -m pytest --version
 python -m ruff --version
 ```

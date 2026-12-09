@@ -63,7 +63,7 @@ Question
 
 The project will be considered successful when:
 
-- a user can complete the full workflow from the Streamlit interface;
+- a user can complete the full workflow from the custom React interface backed by FastAPI;
 - every important report claim has a source URL or is clearly marked as uncertain;
 - citations point to the correct source;
 - source disagreement is surfaced instead of silently hidden;
