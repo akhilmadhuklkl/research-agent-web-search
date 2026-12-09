@@ -92,6 +92,8 @@ The interface includes keyboard focus indicators, screen-reader progress announc
 
 Frontend component tests run with Vitest and Testing Library. The project uses Rollup’s WebAssembly implementation so `npm test` also works on managed Windows environments where native Rollup binaries are blocked.
 
+The component suite covers validation, history search, diagnostics, async progress, cancellation, and completed report loading.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.

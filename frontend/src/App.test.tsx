@@ -1,7 +1,8 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import * as api from "./api";
 
 vi.mock("./api", () => ({
   listResearchHistory: vi.fn().mockResolvedValue([
@@ -39,5 +40,36 @@ describe("Research Agent UI", () => {
     expect(await screen.findByRole("heading", { name: "System diagnostics" })).toBeInTheDocument();
     expect(screen.getByText("Gemini key").parentElement).toHaveTextContent("configured");
     expect(screen.queryByText(/secret/i)).not.toBeInTheDocument();
+  });
+
+  it("shows live progress and lets the user cancel a run", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.createAsyncResearchRun).mockResolvedValue({ run_id: "async-1", status: "queued" });
+    vi.mocked(api.streamAsyncResearch).mockImplementation((_runId, onUpdate) => {
+      onUpdate({ run_id: "async-1", status: "running", stages: ["discovery"], current_stage: "processing" });
+      return {} as EventSource;
+    });
+    render(<App />);
+    await user.type(screen.getByLabelText("What do you want to research?"), "How do research agents work?");
+    await user.click(screen.getByRole("button", { name: /start research/i }));
+    expect(await screen.findByRole("button", { name: "Cancel research" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel research" }));
+    expect(api.cancelAsyncResearchRun).toHaveBeenCalledWith("async-1");
+  });
+
+  it("loads a completed report after the async stream finishes", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.createAsyncResearchRun).mockResolvedValue({ run_id: "async-2", status: "queued" });
+    vi.mocked(api.streamAsyncResearch).mockImplementation((_runId, onUpdate) => {
+      onUpdate({ run_id: "async-2", status: "completed", stages: ["discovery", "processing", "extraction", "validation", "conflicts", "report"], history_id: "saved-2" });
+      return {} as EventSource;
+    });
+    vi.mocked(api.getResearchHistory).mockResolvedValue({ run_id: "saved-2", question: "How do research agents work?", report_markdown: "# Research report\n\n- A supported finding [1]\n", report_path: "report.md", artifact_path: "audit.json", metrics: { queries: 1, sources: 1, pages_processed: 1, evidence_records: 1, duration_seconds: 1 }, artifact: { sources: [{ url: "https://example.test" }], evidence: [{ source_url: "https://example.test", supporting_text: "support" }], conflicts: [], source_failures: [], evidence_failures: [], stages: ["discovery", "processing", "extraction", "validation", "conflicts", "report"] } });
+    render(<App />);
+    await user.type(screen.getByLabelText("What do you want to research?"), "How do research agents work?");
+    await user.click(screen.getByRole("button", { name: /start research/i }));
+    await waitFor(() => expect(screen.getByText("A supported finding")).toBeInTheDocument());
+    expect(screen.getByText("A supported finding")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download audit .json" })).toBeInTheDocument();
   });
 });
