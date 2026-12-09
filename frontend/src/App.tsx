@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { createAsyncResearchRun, createFollowUpRun, getResearchHistory, listResearchHistory, streamAsyncResearch, ResearchHistoryItem, ResearchRunAccepted } from "./api";
+import { createAsyncResearchRun, createFollowUpRun, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -31,6 +31,7 @@ export function App() {
   const [requestState, setRequestState] = useState<"idle" | "submitting" | "completed" | "error">("idle");
   const [requestError, setRequestError] = useState<string | null>(null);
   const [result, setResult] = useState<ResearchRunAccepted | null>(null);
+  const [liveProgress, setLiveProgress] = useState<AsyncResearchState | null>(null);
   const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
   const [followUp, setFollowUp] = useState("");
   const [excludedDomains, setExcludedDomains] = useState("");
@@ -62,8 +63,10 @@ export function App() {
     try {
       const splitDomains = (value: string) => value.split(",").map((domain) => domain.trim()).filter(Boolean);
       const queued = await createAsyncResearchRun(trimmedQuestion, splitDomains(excludedDomains), splitDomains(preferredDomains));
+      setLiveProgress({ run_id: queued.run_id, status: "queued", stages: [] });
       setSubmittedQuestion(trimmedQuestion);
       streamAsyncResearch(queued.run_id, (state) => {
+        setLiveProgress(state);
         if (state.status === "failed") { setRequestState("error"); setRequestError(state.error ?? "The background research run failed."); }
         if (state.status === "running") setRequestState("submitting");
         if (state.status === "completed" && state.history_id) {
@@ -117,7 +120,7 @@ export function App() {
     setRequestState("submitting");
     try {
       const next = await createFollowUpRun(result.run_id, followUp.trim());
-      setResult(next); setSubmittedQuestion(next.question); setFollowUp(""); setRequestState("completed");
+      setResult(next); setLiveProgress(null); setSubmittedQuestion(next.question); setFollowUp(""); setRequestState("completed");
       listResearchHistory().then(setHistory).catch(() => undefined);
     } catch { setRequestState("error"); setRequestError("The follow-up research request could not be completed."); }
   }
@@ -184,12 +187,12 @@ export function App() {
               <span className="eyebrow">Pipeline preview</span>
               <h2 id="progress-title">Research stages</h2>
             </div>
-            <span className="step-count">{result ? `${result.stages.length}/${workflowSteps.length}` : `0/${workflowSteps.length}`}</span>
+            <span className="step-count">{result ? `${result.stages.length}/${workflowSteps.length}` : `${liveProgress?.stages.length ?? 0}/${workflowSteps.length}`}</span>
           </div>
           <ol className="progress-list">
             {workflowSteps.map((step) => (
-              <li key={step} className={`progress-step ${result ? "complete" : "pending"}`}>
-                <span className="step-marker" aria-hidden="true">{result ? "✓" : "○"}</span>
+              <li key={step} className={`progress-step ${result || (liveProgress?.stages.includes(["discovery", "processing", "extraction", "validation", "conflicts", "report"][workflowSteps.indexOf(step)]) ?? false) ? "complete" : liveProgress?.current_stage ? "active" : "pending"}`}>
+                <span className="step-marker" aria-hidden="true">{result || (liveProgress?.stages.includes(["discovery", "processing", "extraction", "validation", "conflicts", "report"][workflowSteps.indexOf(step)]) ?? false) ? "✓" : "○"}</span>
                 <span>{step}</span>
               </li>
             ))}

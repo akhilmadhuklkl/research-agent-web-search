@@ -87,6 +87,9 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .source-empty { display: grid; min-height: 150px; place-items: center; padding: 1.5rem 0.6rem; text-align: center; }
 .progress-step.complete { color: #c9d0ff; }
 .progress-step.complete .step-marker { border-color: #9eacff; background: #30396f; color: #e1e5ff; }
+.progress-step.active { color: #f0c98b; }
+.progress-step.active .step-marker { border-color: #f0c98b; color: #f0c98b; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 5px #f0c98b18; } }
 .report-content { max-height: 420px; overflow: auto; margin: 1.25rem 0 0; color: #d9def7; font-size: 0.88rem; line-height: 1.65; }
 .report-content h3 { margin: 0 0 1rem; color: #f0f2ff; font-size: 1.25rem; }
 .report-content h4 { margin: 1.25rem 0 0.5rem; color: #b9c2ff; font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase; }

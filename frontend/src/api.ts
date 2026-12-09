@@ -24,6 +24,15 @@ export type ResearchHistoryItem = {
 };
 
 export type AsyncResearchAccepted = { run_id: string; status: "queued" };
+export type AsyncResearchState = {
+  run_id: string;
+  status: "queued" | "running" | "completed" | "failed";
+  current_stage?: string | null;
+  stages: string[];
+  metrics?: Record<string, number>;
+  history_id?: string;
+  error?: string;
+};
 
 const API_BASE_URL =
   (globalThis as { __RESEARCH_API_BASE_URL__?: string }).__RESEARCH_API_BASE_URL__ ??
@@ -73,10 +82,10 @@ export async function createAsyncResearchRun(question: string, excludedDomains: 
   return response.json() as Promise<AsyncResearchAccepted>;
 }
 
-export function streamAsyncResearch(runId: string, onUpdate: (state: Record<string, any>) => void, onError: () => void): EventSource {
+export function streamAsyncResearch(runId: string, onUpdate: (state: AsyncResearchState) => void, onError: () => void): EventSource {
   const events = new EventSource(`${API_BASE_URL}/api/research/async/${runId}/events`);
   events.onmessage = (event) => {
-    const state = JSON.parse(event.data) as Record<string, any>;
+    const state = JSON.parse(event.data) as AsyncResearchState;
     onUpdate(state);
     if (state.status === "completed" || state.status === "failed") events.close();
   };

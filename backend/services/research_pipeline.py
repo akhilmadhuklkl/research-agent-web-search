@@ -1,5 +1,6 @@
 """Coordinate the complete research workflow from question to saved report."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from time import perf_counter
@@ -70,34 +71,41 @@ class ResearchPipeline:
         question: str,
         excluded_domains: set[str] | None = None,
         preferred_domains: set[str] | None = None,
+        progress_callback: Callable[[str, list[str]], None] | None = None,
     ) -> ResearchRunResult:
         started = perf_counter()
         stages: list[str] = []
+
+        def mark_stage(stage: str) -> None:
+            stages.append(stage)
+            if progress_callback:
+                progress_callback(stage, stages.copy())
+
         if excluded_domains or preferred_domains:
             discovery = self.discovery.discover(
                 question, excluded_domains=excluded_domains, preferred_domains=preferred_domains
             )
         else:
             discovery = self.discovery.discover(question)
-        stages.append("discovery")
+        mark_stage("discovery")
         if not discovery.sources:
             detail = discovery.failures[0]["error"] if discovery.failures else "No sources were found"
             raise ValueError(f"Research could not continue: {detail}")
         processing = self.processor.process(discovery.sources)
-        stages.append("processing")
+        mark_stage("processing")
         if not processing.documents:
             raise ValueError("Research could not continue: no readable pages were found")
         collection = self.collector.collect(processing.documents)
-        stages.append("extraction")
+        mark_stage("extraction")
         validation = self.validator.validate(collection.evidence, processing.documents)
         collection.evidence = validation.evidence
         collection.failures.extend(EvidenceFailure(url=url, error=error) for url, error in validation.failures)
-        stages.append("validation")
+        mark_stage("validation")
         conflicts = self.conflict_detector.detect(collection.evidence)
-        stages.append("conflicts")
+        mark_stage("conflicts")
         draft = self.writer.write(question, collection.evidence, conflicts)
         report_path = self.store.save(question, draft.markdown)
-        stages.append("report")
+        mark_stage("report")
         artifact = {
             "question": question,
             "queries": discovery.queries,
