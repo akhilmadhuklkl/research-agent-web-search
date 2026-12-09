@@ -104,6 +104,8 @@ The API-client suite covers request payloads, resource loading, HTTP failures, c
 
 The UI also has a global error boundary and a retry action for interrupted research requests, so recoverable local failures do not leave a blank screen.
 
+Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the final local verification workflow. Deployment remains intentionally deferred.
+
 Backend smoke tests also exercise the asynchronous lifecycle through all pipeline stages, saved-result metadata, and provider-failure reporting without external API calls.
 
 FastAPI HTTP contract tests cover health, diagnostics, validation errors, asynchronous status, cancellation, missing-run handling, and SSE responses.
