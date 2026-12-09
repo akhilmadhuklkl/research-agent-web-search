@@ -54,6 +54,8 @@ Automated baseline evaluation metrics are available in [evaluation/metrics.py](e
 
 The current security review and deferred production hardening items are documented in [SECURITY.md](SECURITY.md).
 
+The reproducible local demonstration steps are documented in [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md).
+
 ## Project structure
 
 ```text

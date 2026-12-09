@@ -1,0 +1,35 @@
+# Local demonstration runbook
+
+This runbook demonstrates the local MVP without deployment.
+
+## Prerequisites
+
+1. Create the environment with `python -m venv .venv`.
+2. Install Python packages with `pip install -r requirements.txt`.
+3. From `frontend/`, install JavaScript packages with `npm install`.
+4. Copy `.env.example` to `.env` and add `OPENAI_API_KEY` and `TAVILY_API_KEY` for a real provider-backed run.
+
+## Start the application
+
+Backend terminal:
+
+```powershell
+uvicorn backend.main:app --reload --host 0.0.0.0 --port 8010
+```
+
+Frontend terminal:
+
+```powershell
+cd frontend
+npm run dev:wasm
+```
+
+Open `http://localhost:5174` and submit questions from `evaluation/questions.json`, such as the RAG, passkeys, and database-selection examples.
+
+## Verify each run
+
+Confirm that the interface shows the completed stages, run metrics, cited Markdown report, source links, warnings, and a Markdown download button. Confirm that the `reports/` directory contains both a `.md` report and a `.json` structured artifact.
+
+## Current verification status
+
+The codebase has been verified with the provider-free automated suite. A live provider-backed demonstration requires local API keys in `.env`; secrets must never be committed.
