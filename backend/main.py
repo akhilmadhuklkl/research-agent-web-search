@@ -5,10 +5,11 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.schemas import ResearchRequest, ResearchRunResponse
+from backend.schemas import ResearchHistoryItem, ResearchRequest, ResearchRunResponse
 from backend.services.conflict_detector import OpenAIConflictDetector
 from backend.services.evidence_collection import EvidenceCollector
 from backend.services.evidence_extractor import OpenAIEvidenceExtractor
+from backend.services.history_store import ResearchHistoryStore
 from backend.services.query_planner import OpenAIQueryPlanner
 from backend.services.report_store import MarkdownReportStore
 from backend.services.research_discovery import ResearchDiscovery
@@ -34,6 +35,7 @@ def health() -> dict[str, str]:
 
 
 _search_client = CachedSearchClient(TavilySearchClient())
+_history_store = ResearchHistoryStore()
 
 
 def build_pipeline() -> ResearchPipeline:
@@ -74,3 +76,11 @@ def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
         stages=result.stages,
         metrics=result.metrics,
     )
+
+
+@app.get("/api/history", response_model=list[ResearchHistoryItem])
+def get_research_history(limit: int = 20) -> list[ResearchHistoryItem]:
+    """Return recent local research runs for reopening and auditing."""
+    if limit < 1 or limit > 100:
+        raise HTTPException(status_code=422, detail="History limit must be between 1 and 100")
+    return [ResearchHistoryItem(**item) for item in _history_store.list_recent(limit)]

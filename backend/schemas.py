@@ -26,3 +26,13 @@ class ResearchRunResponse(BaseModel):
     evidence_failures: list[dict[str, str]]
     stages: list[str]
     metrics: dict[str, int | float]
+
+
+class ResearchHistoryItem(BaseModel):
+    run_id: str
+    question: str
+    status: str
+    report_path: str
+    artifact_path: str
+    metrics: dict[str, int | float]
+    created_at: str

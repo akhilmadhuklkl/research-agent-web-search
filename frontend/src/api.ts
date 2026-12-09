@@ -13,6 +13,16 @@ export type ResearchRunAccepted = {
   metrics: Record<string, number>;
 };
 
+export type ResearchHistoryItem = {
+  run_id: string;
+  question: string;
+  status: string;
+  report_path: string;
+  artifact_path: string;
+  metrics: Record<string, number>;
+  created_at: string;
+};
+
 const API_BASE_URL =
   (globalThis as { __RESEARCH_API_BASE_URL__?: string }).__RESEARCH_API_BASE_URL__ ??
   "http://localhost:8010";
@@ -29,4 +39,10 @@ export async function createResearchRun(question: string): Promise<ResearchRunAc
   }
 
   return response.json() as Promise<ResearchRunAccepted>;
+}
+
+export async function listResearchHistory(): Promise<ResearchHistoryItem[]> {
+  const response = await fetch(`${API_BASE_URL}/api/history`);
+  if (!response.ok) throw new Error(`History request failed with status ${response.status}`);
+  return response.json() as Promise<ResearchHistoryItem[]>;
 }

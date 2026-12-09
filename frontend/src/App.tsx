@@ -1,5 +1,5 @@
-import { FormEvent, useState } from "react";
-import { createResearchRun, ResearchRunAccepted } from "./api";
+import { FormEvent, useEffect, useState } from "react";
+import { createResearchRun, listResearchHistory, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -31,9 +31,14 @@ export function App() {
   const [requestState, setRequestState] = useState<"idle" | "submitting" | "completed" | "error">("idle");
   const [requestError, setRequestError] = useState<string | null>(null);
   const [result, setResult] = useState<ResearchRunAccepted | null>(null);
+  const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
   const trimmedQuestion = question.trim();
   const isValid = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
   const showQuestionError = question.length > 0 && !isValid;
+
+  useEffect(() => {
+    listResearchHistory().then(setHistory).catch(() => setHistory([]));
+  }, []);
 
   function downloadReport() {
     if (!result) return;
@@ -56,6 +61,7 @@ export function App() {
       setSubmittedQuestion(result.question);
       setResult(result);
       setRequestState("completed");
+      listResearchHistory().then(setHistory).catch(() => undefined);
     } catch {
       setRequestState("error");
       setRequestError("The research service is unavailable. Start the FastAPI server and try again.");
@@ -112,6 +118,10 @@ export function App() {
           <span><strong>{result.metrics.duration_seconds}s</strong> duration</span>
         </div>}
         {result && <p className="save-note">Saved locally as <code>{result.report_path}</code> with audit data in <code>{result.artifact_path}</code>.</p>}
+        {history.length > 0 && <section className="history-card" aria-labelledby="history-title">
+          <div className="card-heading"><div><span className="eyebrow">Local archive</span><h2 id="history-title">Recent research</h2></div><span className="card-badge">{history.length} runs</span></div>
+          <ul className="history-list">{history.slice(0, 5).map((item) => <li key={item.run_id}><span>{item.question}</span><small>{item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul>
+        </section>}
         <section className="progress-card" aria-labelledby="progress-title">
           <div className="progress-heading">
             <div>
