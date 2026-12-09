@@ -23,6 +23,8 @@ export type ResearchHistoryItem = {
   created_at: string;
 };
 
+export type AsyncResearchAccepted = { run_id: string; status: "queued" };
+
 const API_BASE_URL =
   (globalThis as { __RESEARCH_API_BASE_URL__?: string }).__RESEARCH_API_BASE_URL__ ??
   "http://localhost:8010";
@@ -60,4 +62,24 @@ export async function createFollowUpRun(runId: string, question: string): Promis
   });
   if (!response.ok) throw new Error(`Follow-up request failed with status ${response.status}`);
   return response.json() as Promise<ResearchRunAccepted>;
+}
+
+export async function createAsyncResearchRun(question: string, excludedDomains: string[] = [], preferredDomains: string[] = []): Promise<AsyncResearchAccepted> {
+  const response = await fetch(`${API_BASE_URL}/api/research/async`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, excluded_domains: excludedDomains, preferred_domains: preferredDomains }),
+  });
+  if (!response.ok) throw new Error(`Async research request failed with status ${response.status}`);
+  return response.json() as Promise<AsyncResearchAccepted>;
+}
+
+export function streamAsyncResearch(runId: string, onUpdate: (state: Record<string, any>) => void, onError: () => void): EventSource {
+  const events = new EventSource(`${API_BASE_URL}/api/research/async/${runId}/events`);
+  events.onmessage = (event) => {
+    const state = JSON.parse(event.data) as Record<string, any>;
+    onUpdate(state);
+    if (state.status === "completed" || state.status === "failed") events.close();
+  };
+  events.onerror = () => { events.close(); onError(); };
+  return events;
 }

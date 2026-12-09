@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { createFollowUpRun, createResearchRun, getResearchHistory, listResearchHistory, ResearchHistoryItem, ResearchRunAccepted } from "./api";
+import { createAsyncResearchRun, createFollowUpRun, getResearchHistory, listResearchHistory, streamAsyncResearch, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -61,11 +61,25 @@ export function App() {
     setRequestError(null);
     try {
       const splitDomains = (value: string) => value.split(",").map((domain) => domain.trim()).filter(Boolean);
-      const result = await createResearchRun(trimmedQuestion, splitDomains(excludedDomains), splitDomains(preferredDomains));
-      setSubmittedQuestion(result.question);
-      setResult(result);
-      setRequestState("completed");
-      listResearchHistory().then(setHistory).catch(() => undefined);
+      const queued = await createAsyncResearchRun(trimmedQuestion, splitDomains(excludedDomains), splitDomains(preferredDomains));
+      setSubmittedQuestion(trimmedQuestion);
+      streamAsyncResearch(queued.run_id, (state) => {
+        if (state.status === "failed") { setRequestState("error"); setRequestError(state.error ?? "The background research run failed."); }
+        if (state.status === "running") setRequestState("submitting");
+        if (state.status === "completed" && state.history_id) {
+          getResearchHistory(state.history_id).then((saved) => {
+            const artifact = saved.artifact ?? {};
+            setResult({ run_id: saved.run_id, status: "completed", question: saved.question, report_markdown: saved.report_markdown, report_path: saved.report_path, artifact_path: saved.artifact_path, source_urls: (artifact.sources ?? []).map((source: { url: string }) => source.url), conflicts: artifact.conflicts ?? [], source_failures: artifact.source_failures ?? [], evidence_failures: artifact.evidence_failures ?? [], stages: artifact.stages ?? [], metrics: saved.metrics ?? {} });
+            setRequestState("completed"); listResearchHistory().then(setHistory).catch(() => undefined);
+          }).catch(() => {
+            setRequestState("error");
+            setRequestError("The completed research report could not be loaded.");
+          });
+        }
+      }, () => {
+        setRequestState((current) => current === "submitting" ? "error" : current);
+        setRequestError((current) => current ?? "The research progress stream was interrupted. Check the saved runs and try again.");
+      });
     } catch {
       setRequestState("error");
       setRequestError("The research service is unavailable. Start the FastAPI server and try again.");

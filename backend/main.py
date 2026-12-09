@@ -112,6 +112,7 @@ def get_async_research_run(run_id: str) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="Async research run was not found")
     if run.get("status") == "completed":
         result = run["result"]
+        run["history_id"] = result.history_id
         run["report_path"] = str(result.report_path)
         run["artifact_path"] = str(result.artifact_path)
         run["metrics"] = result.metrics

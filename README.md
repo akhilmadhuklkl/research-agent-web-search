@@ -70,6 +70,8 @@ New runs accept optional preferred and excluded domain lists, giving users contr
 
 Background runs are available through `/api/research/async`, status polling, and Server-Sent Events at `/api/research/async/{run_id}/events`.
 
+The frontend now uses the asynchronous endpoint for new research runs and loads the saved report when the stream completes.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
