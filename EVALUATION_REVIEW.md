@@ -25,3 +25,13 @@ The five-question rerun completed successfully with the free-tier limits of thre
 | Remote work and productivity | 4 | 2 | 0 | 5 | 11s |
 
 The source reduction improved report focus substantially. Manual review is still required for source correctness: some topics continue to include commercial or low-context pages alongside primary sources. The remote-work run includes academic and institutional sources, while the heat-pump run includes OSTI; these should receive priority in citation review.
+
+## Manual citation review
+
+- **Remote work:** The latest report's two claims are supported by the cited peer-reviewed study, which analyzes more than 48,000 employees and reports unchanged idea quantity but lower idea quality during work from home, followed by lower idea quantity during hybrid work.
+- **Databases:** The latest claims are directionally consistent with MongoDB's official documentation, but the selected report citation is a secondary comparison article. Prefer first-party MongoDB and PostgreSQL documentation in a future rerun.
+- **Passkeys:** The report surfaced two genuine disagreements about adoption and login-speed figures, but the cited pages are secondary sources. These numeric claims should be treated as provisional until replaced with FIDO, NIST, or vendor-primary sources.
+- **Heat pumps:** The report contains useful thermodynamics claims, but most citations are commercial or low-context pages. Prefer government or laboratory sources such as OSTI and official energy-efficiency guidance.
+- **RAG:** The report is concise after ranking, but its citations are mostly vendor or technical-blog pages. Numeric claims such as “reduces hallucinations by 35%” require a primary study or should be removed.
+
+The MVP should therefore report source uncertainty honestly. Automated citation coverage is not the same as citation correctness; the manual review score for the current rerun is **partial**, not a passing claim of 95% correctness.

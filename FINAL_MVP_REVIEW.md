@@ -12,12 +12,14 @@ Review date: 2026-12-09
 - Evaluation dataset and automated baseline metrics.
 - SSRF-aware outbound fetching and documented security boundaries.
 - Local demonstration instructions in `DEMO_RUNBOOK.md`.
+- Real free-tier evaluation completed for five representative questions, with quality findings recorded in `EVALUATION_REVIEW.md`.
 
 ## Verification completed
 
 - Python test suite: 38 passed.
 - Ruff: all checks passed.
 - Documentation scan: no stale Streamlit references.
+- Ranked rerun: all five representative questions completed; manual citation review marked source correctness as partial where secondary sources were used.
 - Git branch: `main` synchronized with `origin/main`.
 
 ## Known local limitations
