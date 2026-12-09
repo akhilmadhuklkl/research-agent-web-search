@@ -1,4 +1,8 @@
-from backend.services.source_ranker import rank_sources, source_score
+from backend.services.source_ranker import (
+    filter_report_sources,
+    rank_sources,
+    source_score,
+)
 from src.models import Source
 
 
@@ -25,3 +29,8 @@ def test_low_context_sources_rank_below_primary_sources() -> None:
     assert source_score(Source("Primary", "https://fidoalliance.org/passkeys", "text")) > source_score(
         Source("Post", "https://medium.com/post", "text")
     )
+
+
+def test_low_context_sources_are_excluded_from_report_candidates() -> None:
+    sources = [Source("Post", "https://medium.com/post", "text"), Source("Docs", "https://docs.example", "text")]
+    assert [source.title for source in filter_report_sources(sources)] == ["Docs"]

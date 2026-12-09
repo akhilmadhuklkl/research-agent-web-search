@@ -32,3 +32,8 @@ def source_score(source: Source) -> tuple[int, int, int]:
 def rank_sources(sources: list[Source]) -> list[Source]:
     """Sort sources best-first without changing the original objects."""
     return sorted(sources, key=source_score, reverse=True)
+
+
+def filter_report_sources(sources: list[Source]) -> list[Source]:
+    """Exclude the lowest-context tier from report candidates."""
+    return [source for source in sources if source_score(source)[0] > 0]

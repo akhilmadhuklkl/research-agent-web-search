@@ -5,7 +5,7 @@ from typing import Protocol
 from urllib.parse import urlsplit, urlunsplit
 
 from backend.services.query_planner import QueryPlan
-from backend.services.source_ranker import rank_sources
+from backend.services.source_ranker import filter_report_sources, rank_sources
 from src.models import Source
 
 
@@ -58,5 +58,5 @@ class ResearchDiscovery:
                 if normalized not in seen_urls:
                     seen_urls.add(normalized)
                     sources.append(source)
-        ranked_sources = rank_sources(sources)[: self.max_sources]
+        ranked_sources = rank_sources(filter_report_sources(sources))[: self.max_sources]
         return DiscoveryResult(queries=plan.queries, sources=ranked_sources, failures=failures)

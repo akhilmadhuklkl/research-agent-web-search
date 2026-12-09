@@ -35,3 +35,5 @@ The source reduction improved report focus substantially. Manual review is still
 - **RAG:** The report is concise after ranking, but its citations are mostly vendor or technical-blog pages. Numeric claims such as “reduces hallucinations by 35%” require a primary study or should be removed.
 
 The MVP should therefore report source uncertainty honestly. Automated citation coverage is not the same as citation correctness; the manual review score for the current rerun is **partial**, not a passing claim of 95% correctness.
+
+Final safeguards now exclude the lowest-context source tier from report candidates and reject numeric claims unless the cited passage contains the same numeric value.

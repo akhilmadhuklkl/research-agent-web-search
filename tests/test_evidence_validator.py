@@ -22,3 +22,12 @@ def test_validator_rejects_missing_source_and_unsupported_text() -> None:
     )
     assert result.evidence == []
     assert len(result.failures) == 2
+
+
+def test_validator_rejects_numeric_claim_without_matching_number() -> None:
+    document = CleanedPage("https://one.test", "One", "The study found a meaningful improvement.")
+    result = EvidenceValidator().validate(
+        [Evidence("The study found a 35% improvement", document.url, document.text)], [document]
+    )
+    assert result.evidence == []
+    assert "Numeric claim" in result.failures[0][1]
