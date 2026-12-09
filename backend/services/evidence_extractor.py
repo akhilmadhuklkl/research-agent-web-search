@@ -6,6 +6,7 @@ from typing import Any, Literal
 from openai import OpenAI
 from pydantic import BaseModel, Field
 
+from backend.services.llm_retry import call_with_retries
 from src.config import Settings, get_settings
 from src.models import CleanedPage, Evidence
 
@@ -50,7 +51,7 @@ class OpenAIEvidenceExtractor:
 
     def extract(self, page: CleanedPage) -> list[Evidence]:
         """Extract only claims supported by the supplied page text."""
-        response = self.client.chat.completions.create(
+        response = call_with_retries(lambda: self.client.chat.completions.create(
             model=self.settings.openai_model,
             temperature=0,
             response_format={"type": "json_object"},
@@ -70,7 +71,7 @@ class OpenAIEvidenceExtractor:
                     ),
                 },
             ],
-        )
+        ))
         content = response.choices[0].message.content
         if not content:
             raise ValueError("Model returned empty evidence")

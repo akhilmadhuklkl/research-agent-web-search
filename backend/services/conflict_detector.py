@@ -6,6 +6,7 @@ from typing import Any
 from openai import OpenAI
 from pydantic import BaseModel, Field
 
+from backend.services.llm_retry import call_with_retries
 from src.config import Settings, get_settings
 from src.models import Evidence
 
@@ -55,7 +56,7 @@ class OpenAIConflictDetector:
             f"Source URL: {item.source_url}\nClaim: {item.claim}\nSupport: {item.supporting_text}"
             for item in evidence
         )
-        response = self.client.chat.completions.create(
+        response = call_with_retries(lambda: self.client.chat.completions.create(
             model=self.settings.openai_model,
             temperature=0,
             response_format={"type": "json_object"},
@@ -71,7 +72,7 @@ class OpenAIConflictDetector:
                     ),
                 },
             ],
-        )
+        ))
         content = response.choices[0].message.content
         if not content:
             raise ValueError("Model returned empty conflict analysis")

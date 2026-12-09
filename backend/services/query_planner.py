@@ -6,6 +6,7 @@ from typing import Any
 from openai import OpenAI
 from pydantic import BaseModel, Field
 
+from backend.services.llm_retry import call_with_retries
 from src.config import Settings, get_settings
 
 
@@ -55,7 +56,7 @@ class OpenAIQueryPlanner:
 
     def plan(self, question: str) -> QueryPlan:
         """Generate a validated query plan for a research question."""
-        response = self.client.chat.completions.create(
+        response = call_with_retries(lambda: self.client.chat.completions.create(
             model=self.settings.openai_model,
             temperature=0.2,
             response_format={"type": "json_object"},
@@ -69,7 +70,7 @@ class OpenAIQueryPlanner:
                     "content": build_query_planning_prompt(question, self.settings.max_search_queries),
                 },
             ],
-        )
+        ))
         content = response.choices[0].message.content
         if not content:
             raise ValueError("Model returned an empty query plan")

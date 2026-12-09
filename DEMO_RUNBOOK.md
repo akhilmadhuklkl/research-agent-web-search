@@ -32,6 +32,8 @@ Confirm that the interface shows the completed stages, run metrics, cited Markdo
 
 Provider rate limits, PDF-only pages, and pages with no readable text appear as run warnings. They are intentionally preserved in the JSON artifact instead of being hidden.
 
+LLM requests retry transient rate-limit and provider errors with a capped exponential backoff. If the provider remains unavailable after the retry limit, the run returns a safe error instead of looping indefinitely.
+
 ## Current verification status
 
 The codebase has been verified with the provider-free automated suite. A live provider-backed demonstration requires local API keys in `.env`; secrets must never be committed.
