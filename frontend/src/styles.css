@@ -89,6 +89,15 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .history-list button { padding: 0; border: 0; background: none; color: #c5cae7; cursor: pointer; font: inherit; text-align: left; }
 .history-list button:hover { color: #b9c2ff; }
 .history-list small { color: #7f87a7; font-size: 0.72rem; }
+.evaluation-card { margin-top: 1rem; border: 1px solid #ffffff18; border-radius: 18px; padding: 1rem; background: #111426aa; }
+.evaluation-card h2 { margin: 0.35rem 0 0; font-size: 1.05rem; }
+.evaluation-averages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+.evaluation-averages div { display: grid; gap: 0.2rem; }
+.evaluation-averages strong { color: #dce1ff; font-size: 1rem; }
+.evaluation-averages span { color: #7f87a7; font-size: 0.7rem; }
+.evaluation-list { display: grid; gap: 0.55rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.evaluation-list li { display: flex; justify-content: space-between; gap: 1rem; color: #c5cae7; font-size: 0.78rem; }
+.evaluation-list small { color: #7f87a7; white-space: nowrap; }
 .progress-card { margin-top: 2.5rem; border-top: 1px solid #ffffff18; padding-top: 1.8rem; }
 .progress-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .progress-heading h2 { margin: 0.45rem 0 0; font-size: 1.25rem; letter-spacing: -0.03em; }
@@ -129,4 +138,4 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .source-list a { color: #b9c2ff; overflow-wrap: anywhere; }
 .warning-panel { margin: 1rem 0; border-radius: 12px; padding: 0.8rem; background: #5a482955; color: #f0d49a; font-size: 0.78rem; line-height: 1.45; }
 .warning-panel p { margin: 0.45rem 0 0; color: #d9bf8d; font-size: 0.78rem; }
-@media (max-width: 700px) { .workspace-grid { grid-template-columns: 1fr; } .observability-grid, .quality-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .workspace-grid { grid-template-columns: 1fr; } .observability-grid, .quality-grid, .evaluation-averages { grid-template-columns: repeat(2, minmax(0, 1fr)); } .evaluation-list li { display: grid; gap: 0.2rem; } .evaluation-list small { white-space: normal; } }

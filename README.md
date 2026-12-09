@@ -82,6 +82,8 @@ Reports render grouped findings, highlighted citation markers, and validated sou
 
 Saved runs can be exported as both a Markdown report and a structured JSON audit artifact.
 
+The evaluation dashboard compares recent saved runs using evidence coverage, evidence volume, conflicts, failures, and duration averages.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.

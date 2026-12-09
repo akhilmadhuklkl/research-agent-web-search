@@ -58,3 +58,22 @@ def test_research_route_translates_pipeline_value_error(monkeypatch: pytest.Monk
 def test_request_model_rejects_short_questions() -> None:
     with pytest.raises(ValueError):
         ResearchRequest(question="too short")
+
+
+def test_evaluation_summary_compares_saved_artifacts(monkeypatch: pytest.MonkeyPatch) -> None:
+    item = {"run_id": "saved-run", "question": "A useful research question", "created_at": "2026-01-01T00:00:00+00:00", "metrics": {}}
+    artifact = {"sources": [{"url": "https://example.test"}], "evidence": [{"source_url": "https://example.test"}], "conflicts": [], "source_failures": [], "evidence_failures": [], "metrics": {"duration_seconds": 2}}
+
+    class FakeHistory:
+        def list_recent(self, limit: int) -> list[dict]:
+            return [item]
+
+        def get(self, run_id: str) -> dict:
+            return {"artifact": artifact}
+
+    monkeypatch.setattr(main, "_history_store", FakeHistory())
+    response = main.get_evaluation_summary()
+
+    assert response["total_runs"] == 1
+    assert response["runs"][0]["quality"]["evidence_source_coverage"] == 1.0
+    assert response["averages"]["duration_seconds"] == 2.0

@@ -1,5 +1,5 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
-import { cancelAsyncResearchRun, createAsyncResearchRun, createFollowUpRun, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, ResearchHistoryItem, ResearchRunAccepted } from "./api";
+import { cancelAsyncResearchRun, createAsyncResearchRun, createFollowUpRun, getEvaluationSummary, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, EvaluationSummary, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -68,6 +68,7 @@ export function App() {
   const [result, setResult] = useState<ResearchRunAccepted | null>(null);
   const [liveProgress, setLiveProgress] = useState<AsyncResearchState | null>(null);
   const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
+  const [evaluation, setEvaluation] = useState<EvaluationSummary | null>(null);
   const [followUp, setFollowUp] = useState("");
   const [excludedDomains, setExcludedDomains] = useState("");
   const [preferredDomains, setPreferredDomains] = useState("");
@@ -80,6 +81,7 @@ export function App() {
 
   useEffect(() => {
     listResearchHistory().then(setHistory).catch(() => setHistory([]));
+    getEvaluationSummary().then(setEvaluation).catch(() => setEvaluation(null));
   }, []);
 
   function downloadReport() {
@@ -124,7 +126,7 @@ export function App() {
             const artifact = saved.artifact ?? {};
             const conflicts = artifact.conflicts ?? [], sourceFailures = artifact.source_failures ?? [], evidenceFailures = artifact.evidence_failures ?? [];
             setResult({ run_id: saved.run_id, status: "completed", question: saved.question, report_markdown: saved.report_markdown, report_path: saved.report_path, artifact_path: saved.artifact_path, source_urls: (artifact.sources ?? []).map((source: { url: string }) => source.url), conflicts, source_failures: sourceFailures, evidence_failures: evidenceFailures, stages: artifact.stages ?? [], metrics: saved.metrics ?? {}, quality: getQuality(artifact, conflicts, sourceFailures, evidenceFailures), audit_artifact: artifact });
-            setRequestState("completed"); listResearchHistory().then(setHistory).catch(() => undefined);
+            setRequestState("completed"); listResearchHistory().then(setHistory).catch(() => undefined); getEvaluationSummary().then(setEvaluation).catch(() => undefined);
           }).catch(() => {
             setRequestState("error");
             setRequestError("The completed research report could not be loaded.");
@@ -181,7 +183,7 @@ export function App() {
     try {
       const next = await createFollowUpRun(result.run_id, followUp.trim());
       setResult(next); setLiveProgress(null); setSubmittedQuestion(next.question); setFollowUp(""); setRequestState("completed");
-      listResearchHistory().then(setHistory).catch(() => undefined);
+      listResearchHistory().then(setHistory).catch(() => undefined); getEvaluationSummary().then(setEvaluation).catch(() => undefined);
     } catch { setRequestState("error"); setRequestError("The follow-up research request could not be completed."); }
   }
 
@@ -264,6 +266,17 @@ export function App() {
         {history.length > 0 && <section className="history-card" aria-labelledby="history-title">
           <div className="card-heading"><div><span className="eyebrow">Local archive</span><h2 id="history-title">Recent research</h2></div><span className="card-badge">{history.length} runs</span></div>
           <ul className="history-list">{history.slice(0, 5).map((item) => <li key={item.run_id}><button type="button" onClick={() => openHistory(item.run_id)}>{item.question}</button><small>{item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul>
+        </section>}
+        {evaluation && evaluation.total_runs > 0 && <section className="evaluation-card" aria-labelledby="evaluation-title">
+          <div className="card-heading"><div><span className="eyebrow">Quality over time</span><h2 id="evaluation-title">Evaluation dashboard</h2></div><span className="card-badge">{evaluation.total_runs} runs</span></div>
+          <div className="evaluation-averages">
+            <div><strong>{Math.round((evaluation.averages.evidence_source_coverage ?? 0) * 100)}%</strong><span>Avg citation coverage</span></div>
+            <div><strong>{(evaluation.averages.evidence_count ?? 0).toFixed(1)}</strong><span>Avg evidence</span></div>
+            <div><strong>{(evaluation.averages.conflict_count ?? 0).toFixed(1)}</strong><span>Avg conflicts</span></div>
+            <div><strong>{(evaluation.averages.failure_count ?? 0).toFixed(1)}</strong><span>Avg issues</span></div>
+            <div><strong>{(evaluation.averages.duration_seconds ?? 0).toFixed(1)}s</strong><span>Avg duration</span></div>
+          </div>
+          <ul className="evaluation-list">{evaluation.runs.slice(0, 5).map((run) => <li key={run.run_id}><span>{run.question}</span><small>{Math.round((run.quality.evidence_source_coverage ?? 0) * 100)}% coverage · {run.quality.evidence_count ?? 0} evidence · {new Date(run.created_at).toLocaleDateString()}</small></li>)}</ul>
         </section>}
         <section className="progress-card" aria-labelledby="progress-title">
           <div className="progress-heading">

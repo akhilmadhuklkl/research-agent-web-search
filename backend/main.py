@@ -26,13 +26,14 @@ from backend.services.research_pipeline import ResearchPipeline
 from backend.services.search_cache import CachedSearchClient
 from backend.services.search_client import TavilySearchClient
 from backend.services.source_processing import SourceProcessor
+from evaluation.metrics import aggregate_metrics, evaluate_artifact
 from src.config import get_settings
 
 app = FastAPI(title="Research Agent API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://localhost:5174"],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],
 )
 
@@ -165,6 +166,21 @@ def get_saved_research_run(run_id: str) -> dict:
     if item is None:
         raise HTTPException(status_code=404, detail="Research run was not found")
     return item
+
+
+@app.get("/api/evaluation/summary")
+def get_evaluation_summary(limit: int = 20) -> dict[str, Any]:
+    """Evaluate recent saved artifacts for cross-run quality comparison."""
+    if limit < 1 or limit > 100:
+        raise HTTPException(status_code=422, detail="Evaluation limit must be between 1 and 100")
+    runs: list[dict[str, Any]] = []
+    for item in _history_store.list_recent(limit):
+        saved = _history_store.get(item["run_id"])
+        if saved is None:
+            continue
+        quality = evaluate_artifact(saved["artifact"])
+        runs.append({"run_id": item["run_id"], "question": item["question"], "created_at": item["created_at"], "quality": quality})
+    return {"total_runs": len(runs), "averages": aggregate_metrics([run["quality"] for run in runs]), "runs": runs}
 
 
 @app.post("/api/research/follow-up", response_model=ResearchRunResponse)

@@ -24,6 +24,7 @@ export type ResearchHistoryItem = {
   metrics: Record<string, number>;
   created_at: string;
 };
+export type EvaluationSummary = { total_runs: number; averages: Record<string, number>; runs: Array<{ run_id: string; question: string; created_at: string; quality: Record<string, number> }> };
 
 export type AsyncResearchAccepted = { run_id: string; status: "queued" };
 export type AsyncResearchState = {
@@ -58,6 +59,12 @@ export async function listResearchHistory(): Promise<ResearchHistoryItem[]> {
   const response = await fetch(`${API_BASE_URL}/api/history`);
   if (!response.ok) throw new Error(`History request failed with status ${response.status}`);
   return response.json() as Promise<ResearchHistoryItem[]>;
+}
+
+export async function getEvaluationSummary(): Promise<EvaluationSummary> {
+  const response = await fetch(`${API_BASE_URL}/api/evaluation/summary`);
+  if (!response.ok) throw new Error(`Evaluation request failed with status ${response.status}`);
+  return response.json() as Promise<EvaluationSummary>;
 }
 
 export async function getResearchHistory(runId: string): Promise<Record<string, any>> {
