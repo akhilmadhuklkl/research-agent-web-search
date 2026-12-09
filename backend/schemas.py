@@ -24,3 +24,4 @@ class ResearchRunResponse(BaseModel):
     source_failures: list[dict[str, str]]
     evidence_failures: list[dict[str, str]]
     stages: list[str]
+    metrics: dict[str, int | float]

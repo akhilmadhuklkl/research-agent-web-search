@@ -9,6 +9,7 @@ export type ResearchRunAccepted = {
   source_failures: Array<Record<string, string>>;
   evidence_failures: Array<Record<string, string>>;
   stages: string[];
+  metrics: Record<string, number>;
 };
 
 const API_BASE_URL =

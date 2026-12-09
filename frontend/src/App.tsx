@@ -91,6 +91,13 @@ export function App() {
             {requestState === "completed" ? "Research complete" : "Question captured"}: “{submittedQuestion}”
           </div>
         )}
+        {result && <div className="metrics-strip" aria-label="Research run summary">
+          <span><strong>{result.metrics.queries}</strong> queries</span>
+          <span><strong>{result.metrics.sources}</strong> sources</span>
+          <span><strong>{result.metrics.pages_processed}</strong> pages</span>
+          <span><strong>{result.metrics.evidence_records}</strong> evidence</span>
+          <span><strong>{result.metrics.duration_seconds}s</strong> duration</span>
+        </div>}
         <section className="progress-card" aria-labelledby="progress-title">
           <div className="progress-heading">
             <div>

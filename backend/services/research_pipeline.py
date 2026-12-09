@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+from time import perf_counter
 from typing import Protocol
 
 from backend.services.conflict_detector import ConflictRecord
@@ -34,6 +35,7 @@ class ResearchRunResult:
     report_path: Path
     artifact_path: Path
     stages: list[str]
+    metrics: dict[str, int | float]
 
 
 class ResearchPipeline:
@@ -60,6 +62,7 @@ class ResearchPipeline:
         self.artifact_store = artifact_store or RunArtifactStore()
 
     def run(self, question: str) -> ResearchRunResult:
+        started = perf_counter()
         stages: list[str] = []
         discovery = self.discovery.discover(question)
         stages.append("discovery")
@@ -92,6 +95,16 @@ class ResearchPipeline:
             "evidence_failures": [item.__dict__ for item in collection.failures],
             "stages": stages,
         }
+        metrics: dict[str, int | float] = {
+            "queries": len(discovery.queries),
+            "sources": len(discovery.sources),
+            "pages_processed": len(processing.documents),
+            "evidence_records": len(collection.evidence),
+            "conflicts": len(conflicts),
+            "failures": len(discovery.failures) + len(processing.failures) + len(collection.failures),
+            "duration_seconds": round(perf_counter() - started, 3),
+        }
+        artifact["metrics"] = metrics
         artifact_path = self.artifact_store.save(question, artifact)
         return ResearchRunResult(
             question=question,
@@ -103,4 +116,5 @@ class ResearchPipeline:
             report_path=report_path,
             artifact_path=artifact_path,
             stages=stages,
+            metrics=metrics,
         )

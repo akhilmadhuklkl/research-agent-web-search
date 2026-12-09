@@ -70,4 +70,5 @@ def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
         source_failures=[item.__dict__ for item in result.processing.failures],
         evidence_failures=[item.__dict__ for item in result.collection.failures],
         stages=result.stages,
+        metrics=result.metrics,
     )
