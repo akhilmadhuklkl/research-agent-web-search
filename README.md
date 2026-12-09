@@ -88,6 +88,8 @@ The local setup panel reports backend reachability, provider-key presence, activ
 
 The local archive supports searching saved research questions and clearly reports when no entries match.
 
+The interface includes keyboard focus indicators, screen-reader progress announcements, semantic pipeline labels, and reduced-motion support.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.

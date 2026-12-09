@@ -206,8 +206,10 @@ export function App() {
         </p>
         <form className="question-form" onSubmit={handleSubmit}>
           <label htmlFor="research-question">What do you want to research?</label>
+          <p id="question-help" className="sr-only">Enter a specific research question with at least {MIN_QUESTION_LENGTH} characters.</p>
           <textarea
             id="research-question"
+            aria-describedby="question-help"
             value={question}
             maxLength={MAX_QUESTION_LENGTH}
             onChange={(event) => setQuestion(event.target.value)}
@@ -231,11 +233,11 @@ export function App() {
         </form>
         {requestError && <p className="inline-message error-message" role="alert">{requestError}</p>}
         {submittedQuestion && (
-          <div className="status-pill" role="status">
+          <div className="status-pill" role="status" aria-live="polite">
             {requestState === "completed" ? "Research complete" : requestState === "cancelled" ? "Research cancelled" : "Question captured"}: “{submittedQuestion}”
           </div>
         )}
-        {result && <div className="metrics-strip" aria-label="Research run summary">
+        {result && <div className="metrics-strip" aria-label="Research run summary" role="region">
           <span><strong>{result.metrics.queries}</strong> queries</span>
           <span><strong>{result.metrics.sources}</strong> sources</span>
           <span><strong>{result.metrics.pages_processed}</strong> pages</span>
@@ -296,14 +298,14 @@ export function App() {
             </div>
             <span className="step-count">{completedWorkflowSteps}/{workflowSteps.length}</span>
           </div>
-          <ol className="progress-list">
+          <ol className="progress-list" aria-label="Research pipeline progress">
             {workflowSteps.map((step, index) => {
               const stages = workflowStageGroups[index];
               const complete = result !== null || stages.every((stage) => liveProgress?.stages.includes(stage));
               const active = !complete && stages.includes(liveProgress?.current_stage ?? "");
               return <li key={step} className={`progress-step ${complete ? "complete" : active ? "active" : "pending"}`}>
                 <span className="step-marker" aria-hidden="true">{complete ? "✓" : "○"}</span>
-                <span>{step}</span>
+                <span>{step}{active && <span className="sr-only">, currently running</span>}{complete && <span className="sr-only">, complete</span>}</span>
               </li>;
             })}
           </ol>
