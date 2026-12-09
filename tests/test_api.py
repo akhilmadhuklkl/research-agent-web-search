@@ -16,6 +16,7 @@ def fake_result() -> SimpleNamespace:
     return SimpleNamespace(
         markdown="# Report\n",
         report_path=Path("reports/report.md"),
+        artifact_path=Path("reports/report.json"),
         discovery=DiscoveryResult(["focused query"], [Source("Source", "https://example.test")]),
         processing=SourceProcessingResult([], []),
         collection=EvidenceCollectionResult([], []),

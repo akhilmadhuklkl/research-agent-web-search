@@ -60,6 +60,8 @@ The final local MVP readiness review is documented in [FINAL_MVP_REVIEW.md](FINA
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
 
+Completed runs expose both the Markdown report path and the structured JSON audit-artifact path.
+
 ## Project structure
 
 ```text

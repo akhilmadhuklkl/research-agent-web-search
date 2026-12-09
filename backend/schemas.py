@@ -19,6 +19,7 @@ class ResearchRunResponse(BaseModel):
     question: str
     report_markdown: str
     report_path: str
+    artifact_path: str
     source_urls: list[str]
     conflicts: list[dict[str, str]]
     source_failures: list[dict[str, str]]

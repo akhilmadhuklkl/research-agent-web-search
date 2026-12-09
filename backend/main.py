@@ -65,6 +65,7 @@ def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
         question=request.question.strip(),
         report_markdown=result.markdown,
         report_path=str(result.report_path),
+        artifact_path=str(result.artifact_path),
         source_urls=[item.url for item in result.discovery.sources],
         conflicts=[item.model_dump() for item in result.conflicts],
         source_failures=[item.__dict__ for item in result.processing.failures],

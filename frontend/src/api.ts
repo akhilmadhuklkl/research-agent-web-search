@@ -4,6 +4,7 @@ export type ResearchRunAccepted = {
   question: string;
   report_markdown: string;
   report_path: string;
+  artifact_path: string;
   source_urls: string[];
   conflicts: Array<Record<string, string>>;
   source_failures: Array<Record<string, string>>;

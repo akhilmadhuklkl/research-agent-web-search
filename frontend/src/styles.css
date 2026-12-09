@@ -50,6 +50,8 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .metrics-strip { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1rem; }
 .metrics-strip span { border: 1px solid #ffffff18; border-radius: 999px; padding: 0.45rem 0.65rem; color: #929abd; font-size: 0.72rem; }
 .metrics-strip strong { color: #dce1ff; }
+.save-note { margin: 0.75rem 0 0; color: #8189ac; font-size: 0.76rem; }
+.save-note code { color: #aeb8f5; font-size: 0.72rem; overflow-wrap: anywhere; }
 .progress-card { margin-top: 2.5rem; border-top: 1px solid #ffffff18; padding-top: 1.8rem; }
 .progress-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .progress-heading h2 { margin: 0.45rem 0 0; font-size: 1.25rem; letter-spacing: -0.03em; }

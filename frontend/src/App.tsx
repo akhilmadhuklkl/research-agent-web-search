@@ -111,6 +111,7 @@ export function App() {
           <span><strong>{result.metrics.evidence_records}</strong> evidence</span>
           <span><strong>{result.metrics.duration_seconds}s</strong> duration</span>
         </div>}
+        {result && <p className="save-note">Saved locally as <code>{result.report_path}</code> with audit data in <code>{result.artifact_path}</code>.</p>}
         <section className="progress-card" aria-labelledby="progress-title">
           <div className="progress-heading">
             <div>
