@@ -68,6 +68,7 @@ export function App() {
   const [result, setResult] = useState<ResearchRunAccepted | null>(null);
   const [liveProgress, setLiveProgress] = useState<AsyncResearchState | null>(null);
   const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
+  const [historySearch, setHistorySearch] = useState("");
   const [evaluation, setEvaluation] = useState<EvaluationSummary | null>(null);
   const [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null);
   const [followUp, setFollowUp] = useState("");
@@ -79,6 +80,7 @@ export function App() {
   const summaryMetrics = result?.metrics ?? liveProgress?.metrics ?? {};
   const summaryStatus = requestState === "submitting" ? "Running" : requestState === "completed" ? "Completed" : requestState === "cancelled" ? "Cancelled" : requestState === "error" ? "Needs attention" : "Ready";
   const completedWorkflowSteps = result ? workflowSteps.length : workflowStageGroups.filter((group) => group.every((stage) => liveProgress?.stages.includes(stage))).length;
+  const filteredHistory = history.filter((item) => item.question.toLowerCase().includes(historySearch.trim().toLowerCase()));
 
   useEffect(() => {
     listResearchHistory().then(setHistory).catch(() => setHistory([]));
@@ -266,8 +268,9 @@ export function App() {
         {result && <p className="save-note">Saved locally as <code>{result.report_path}</code> with audit data in <code>{result.artifact_path}</code>.</p>}
         {result && <form className="follow-up-form" onSubmit={handleFollowUp}><label htmlFor="follow-up-question">Ask a follow-up</label><div><input id="follow-up-question" value={followUp} onChange={(event) => setFollowUp(event.target.value)} placeholder="What should we investigate next?" /><button type="submit" disabled={followUp.trim().length < MIN_QUESTION_LENGTH || requestState === "submitting"}>Research</button></div></form>}
         {history.length > 0 && <section className="history-card" aria-labelledby="history-title">
-          <div className="card-heading"><div><span className="eyebrow">Local archive</span><h2 id="history-title">Recent research</h2></div><span className="card-badge">{history.length} runs</span></div>
-          <ul className="history-list">{history.slice(0, 5).map((item) => <li key={item.run_id}><button type="button" onClick={() => openHistory(item.run_id)}>{item.question}</button><small>{item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul>
+          <div className="card-heading"><div><span className="eyebrow">Local archive</span><h2 id="history-title">Recent research</h2></div><span className="card-badge">{filteredHistory.length}/{history.length} runs</span></div>
+          <input className="history-search" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} placeholder="Search saved questions" aria-label="Search saved questions" />
+          {filteredHistory.length > 0 ? <ul className="history-list">{filteredHistory.slice(0, 10).map((item) => <li key={item.run_id}><button type="button" onClick={() => openHistory(item.run_id)}>{item.question}</button><small>{item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul> : <p className="history-empty">No saved questions match “{historySearch}”.</p>}
         </section>}
         {evaluation && evaluation.total_runs > 0 && <section className="evaluation-card" aria-labelledby="evaluation-title">
           <div className="card-heading"><div><span className="eyebrow">Quality over time</span><h2 id="evaluation-title">Evaluation dashboard</h2></div><span className="card-badge">{evaluation.total_runs} runs</span></div>

@@ -84,11 +84,13 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .follow-up-form button:disabled { cursor: not-allowed; opacity: 0.4; }
 .history-card { margin-top: 1rem; border: 1px solid #ffffff18; border-radius: 18px; padding: 1rem; background: #111426aa; }
 .history-card h2 { margin: 0.35rem 0 0; font-size: 1.05rem; }
+.history-search { width: 100%; margin-top: 0.9rem; border: 1px solid #ffffff18; border-radius: 999px; padding: 0.65rem 0.8rem; background: #0e1120; color: #dce1ff; font: inherit; font-size: 0.78rem; }
 .history-list { display: grid; gap: 0.65rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
 .history-list li { display: grid; gap: 0.2rem; color: #c5cae7; font-size: 0.82rem; }
 .history-list button { padding: 0; border: 0; background: none; color: #c5cae7; cursor: pointer; font: inherit; text-align: left; }
 .history-list button:hover { color: #b9c2ff; }
 .history-list small { color: #7f87a7; font-size: 0.72rem; }
+.history-empty { margin: 1rem 0 0; color: #7f87a7; font-size: 0.78rem; }
 .evaluation-card { margin-top: 1rem; border: 1px solid #ffffff18; border-radius: 18px; padding: 1rem; background: #111426aa; }
 .evaluation-card h2 { margin: 0.35rem 0 0; font-size: 1.05rem; }
 .evaluation-averages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.8rem; margin-top: 1rem; }

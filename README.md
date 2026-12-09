@@ -86,6 +86,8 @@ The evaluation dashboard compares recent saved runs using evidence coverage, evi
 
 The local setup panel reports backend reachability, provider-key presence, active limits, model selection, and report-folder readiness without exposing secrets.
 
+The local archive supports searching saved research questions and clearly reports when no entries match.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
