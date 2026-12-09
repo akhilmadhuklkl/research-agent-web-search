@@ -56,6 +56,8 @@ The current security review and deferred production hardening items are document
 
 The reproducible local demonstration steps are documented in [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md).
 
+The final local MVP readiness review is documented in [FINAL_MVP_REVIEW.md](FINAL_MVP_REVIEW.md).
+
 ## Project structure
 
 ```text
