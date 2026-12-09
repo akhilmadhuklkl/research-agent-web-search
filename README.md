@@ -96,6 +96,8 @@ The component suite covers validation, history search, diagnostics, async progre
 
 GitHub Actions runs the backend and frontend checks on every push and pull request through [.github/workflows/ci.yml](.github/workflows/ci.yml); it does not deploy the application.
 
+The same workflow audits Python and frontend dependencies for high-severity known vulnerabilities.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
