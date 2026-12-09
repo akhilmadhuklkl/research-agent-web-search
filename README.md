@@ -72,6 +72,8 @@ Background runs are available through `/api/research/async`, status polling, and
 
 The frontend now uses the asynchronous endpoint for new research runs and loads the saved report when the stream completes.
 
+Active asynchronous runs can be cancelled from the frontend; cancellation is cooperative and takes effect between pipeline stages.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.

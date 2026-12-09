@@ -120,6 +120,16 @@ def get_async_research_run(run_id: str) -> dict[str, Any]:
     return run
 
 
+@app.delete("/api/research/async/{run_id}")
+def cancel_async_research_run(run_id: str) -> dict[str, str]:
+    """Request cancellation of a queued or running background research run."""
+    if not _async_runs.cancel(run_id):
+        if _async_runs.get(run_id) is None:
+            raise HTTPException(status_code=404, detail="Async research run was not found")
+        raise HTTPException(status_code=409, detail="Research run is already finished")
+    return {"run_id": run_id, "status": "cancelled"}
+
+
 @app.get("/api/research/async/{run_id}/events")
 def stream_async_research_events(run_id: str) -> StreamingResponse:
     """Stream background run state as Server-Sent Events."""

@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { createAsyncResearchRun, createFollowUpRun, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, ResearchHistoryItem, ResearchRunAccepted } from "./api";
+import { cancelAsyncResearchRun, createAsyncResearchRun, createFollowUpRun, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -28,7 +28,7 @@ function renderReport(markdown: string) {
 export function App() {
   const [question, setQuestion] = useState("");
   const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
-  const [requestState, setRequestState] = useState<"idle" | "submitting" | "completed" | "error">("idle");
+  const [requestState, setRequestState] = useState<"idle" | "submitting" | "completed" | "cancelled" | "error">("idle");
   const [requestError, setRequestError] = useState<string | null>(null);
   const [result, setResult] = useState<ResearchRunAccepted | null>(null);
   const [liveProgress, setLiveProgress] = useState<AsyncResearchState | null>(null);
@@ -67,6 +67,7 @@ export function App() {
       setSubmittedQuestion(trimmedQuestion);
       streamAsyncResearch(queued.run_id, (state) => {
         setLiveProgress(state);
+        if (state.status === "cancelled") { setRequestState("cancelled"); setRequestError("Research was cancelled. You can start a new question whenever you’re ready."); }
         if (state.status === "failed") { setRequestState("error"); setRequestError(state.error ?? "The background research run failed."); }
         if (state.status === "running") setRequestState("submitting");
         if (state.status === "completed" && state.history_id) {
@@ -87,6 +88,12 @@ export function App() {
       setRequestState("error");
       setRequestError("The research service is unavailable. Start the FastAPI server and try again.");
     }
+  }
+
+  async function handleCancel() {
+    if (!liveProgress || requestState !== "submitting") return;
+    try { await cancelAsyncResearchRun(liveProgress.run_id); }
+    catch { setRequestError("The research run could not be cancelled. It may have already finished."); }
   }
 
   async function openHistory(runId: string) {
@@ -160,12 +167,13 @@ export function App() {
           <button type="submit" disabled={!isValid || requestState === "submitting"}>
             {requestState === "submitting" ? "Researching…" : "Start research"} <span aria-hidden="true">→</span>
           </button>
+          {requestState === "submitting" && <button className="cancel-button" type="button" onClick={handleCancel}>Cancel research</button>}
           <div className="domain-controls"><input value={preferredDomains} onChange={(event) => setPreferredDomains(event.target.value)} placeholder="Preferred domains (optional)" aria-label="Preferred domains" /><input value={excludedDomains} onChange={(event) => setExcludedDomains(event.target.value)} placeholder="Exclude domains (optional)" aria-label="Exclude domains" /></div>
         </form>
         {requestError && <p className="inline-message error-message" role="alert">{requestError}</p>}
         {submittedQuestion && (
           <div className="status-pill" role="status">
-            {requestState === "completed" ? "Research complete" : "Question captured"}: “{submittedQuestion}”
+            {requestState === "completed" ? "Research complete" : requestState === "cancelled" ? "Research cancelled" : "Question captured"}: “{submittedQuestion}”
           </div>
         )}
         {result && <div className="metrics-strip" aria-label="Research run summary">

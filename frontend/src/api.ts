@@ -26,7 +26,7 @@ export type ResearchHistoryItem = {
 export type AsyncResearchAccepted = { run_id: string; status: "queued" };
 export type AsyncResearchState = {
   run_id: string;
-  status: "queued" | "running" | "completed" | "failed";
+  status: "queued" | "running" | "completed" | "failed" | "cancelled";
   current_stage?: string | null;
   stages: string[];
   metrics?: Record<string, number>;
@@ -82,12 +82,17 @@ export async function createAsyncResearchRun(question: string, excludedDomains: 
   return response.json() as Promise<AsyncResearchAccepted>;
 }
 
+export async function cancelAsyncResearchRun(runId: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/research/async/${runId}`, { method: "DELETE" });
+  if (!response.ok) throw new Error(`Cancellation failed with status ${response.status}`);
+}
+
 export function streamAsyncResearch(runId: string, onUpdate: (state: AsyncResearchState) => void, onError: () => void): EventSource {
   const events = new EventSource(`${API_BASE_URL}/api/research/async/${runId}/events`);
   events.onmessage = (event) => {
     const state = JSON.parse(event.data) as AsyncResearchState;
     onUpdate(state);
-    if (state.status === "completed" || state.status === "failed") events.close();
+    if (["completed", "failed", "cancelled"].includes(state.status)) events.close();
   };
   events.onerror = () => { events.close(); onError(); };
   return events;
