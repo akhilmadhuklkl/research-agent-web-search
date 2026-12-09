@@ -58,6 +58,8 @@ The reproducible local demonstration steps are documented in [DEMO_RUNBOOK.md](D
 
 The final local MVP readiness review is documented in [FINAL_MVP_REVIEW.md](FINAL_MVP_REVIEW.md).
 
+The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
+
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
 
 Completed runs expose both the Markdown report path and the structured JSON audit-artifact path.

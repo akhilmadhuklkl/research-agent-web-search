@@ -16,6 +16,7 @@ from backend.services.research_pipeline import ResearchPipeline
 from backend.services.search_cache import CachedSearchClient
 from backend.services.search_client import TavilySearchClient
 from backend.services.source_processing import SourceProcessor
+from src.config import get_settings
 
 app = FastAPI(title="Research Agent API", version="0.1.0")
 app.add_middleware(
@@ -39,7 +40,7 @@ def build_pipeline() -> ResearchPipeline:
     """Construct production services lazily so health checks need no API keys."""
     extractor = OpenAIEvidenceExtractor()
     return ResearchPipeline(
-        discovery=ResearchDiscovery(OpenAIQueryPlanner(), _search_client),
+        discovery=ResearchDiscovery(OpenAIQueryPlanner(), _search_client, get_settings().max_sources),
         processor=SourceProcessor(),
         collector=EvidenceCollector(extractor),
         conflict_detector=OpenAIConflictDetector(),

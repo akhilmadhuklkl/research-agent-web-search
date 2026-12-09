@@ -19,3 +19,9 @@ def test_score_is_explainable_and_metadata_helps() -> None:
     dated = Source("Title", "https://example.com", "snippet", "2025")
     undated = Source("Title", "https://example.com", "snippet")
     assert source_score(dated) > source_score(undated)
+
+
+def test_low_context_sources_rank_below_primary_sources() -> None:
+    assert source_score(Source("Primary", "https://fidoalliance.org/passkeys", "text")) > source_score(
+        Source("Post", "https://medium.com/post", "text")
+    )

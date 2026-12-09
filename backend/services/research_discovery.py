@@ -36,9 +36,10 @@ def normalize_url(url: str) -> str:
 class ResearchDiscovery:
     """Run query planning and search while deduplicating source URLs."""
 
-    def __init__(self, planner: QueryPlanner, search_client: SearchClient):
+    def __init__(self, planner: QueryPlanner, search_client: SearchClient, max_sources: int = 6):
         self.planner = planner
         self.search_client = search_client
+        self.max_sources = max_sources
 
     def discover(self, question: str, max_results_per_query: int | None = None) -> DiscoveryResult:
         """Generate queries, search each one, and return unique sources."""
@@ -57,4 +58,5 @@ class ResearchDiscovery:
                 if normalized not in seen_urls:
                     seen_urls.add(normalized)
                     sources.append(source)
-        return DiscoveryResult(queries=plan.queries, sources=rank_sources(sources), failures=failures)
+        ranked_sources = rank_sources(sources)[: self.max_sources]
+        return DiscoveryResult(queries=plan.queries, sources=ranked_sources, failures=failures)

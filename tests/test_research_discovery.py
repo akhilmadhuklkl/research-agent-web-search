@@ -46,3 +46,10 @@ def test_discovery_continues_when_one_query_fails() -> None:
     result = ResearchDiscovery(FakePlanner(), PartialSearchClient()).discover("How does RAG work?", 3)
     assert len(result.sources) == 2
     assert result.failures == [{"query": "RAG overview", "error": "provider timeout"}]
+
+
+def test_discovery_limits_sources_after_ranking() -> None:
+    result = ResearchDiscovery(FakePlanner(), FakeSearchClient(), max_sources=2).discover(
+        "How does RAG work?", max_results_per_query=3
+    )
+    assert len(result.sources) == 2
