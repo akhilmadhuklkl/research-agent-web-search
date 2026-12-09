@@ -22,6 +22,17 @@ export function App() {
   const isValid = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
   const showQuestionError = question.length > 0 && !isValid;
 
+  function downloadReport() {
+    if (!result) return;
+    const blob = new Blob([result.report_markdown], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "research-report.md";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!isValid) return;
@@ -104,7 +115,7 @@ export function App() {
                 <span className="eyebrow">Your synthesis</span>
                 <h2 id="report-title">Research report</h2>
               </div>
-              <span className="card-badge">Markdown</span>
+              {result ? <button className="download-button" type="button" onClick={downloadReport}>Download .md</button> : <span className="card-badge">Markdown</span>}
             </div>
             {result ? <pre className="report-content">{result.report_markdown}</pre> : <div className="empty-state">
               <span className="empty-icon" aria-hidden="true">✦</span>
@@ -122,7 +133,8 @@ export function App() {
             </div>
             {result ? <>
               <ol className="source-list">{result.source_urls.map((url, index) => <li key={url}><span>{index + 1}</span><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ol>
-              {(result.conflicts.length + result.source_failures.length + result.evidence_failures.length) > 0 && <div className="inline-message info-message" role="note">Some sources disagreed or could not be fully processed. Review the report and source links carefully.</div>}
+              {result.conflicts.length > 0 && <div className="warning-panel" role="note"><strong>{result.conflicts.length} disagreement{result.conflicts.length === 1 ? "" : "s"} detected</strong>{result.conflicts.map((conflict, index) => <p key={index}>{conflict.topic}: {conflict.position_a} vs. {conflict.position_b}</p>)}</div>}
+              {(result.source_failures.length + result.evidence_failures.length) > 0 && <div className="inline-message info-message" role="note">{result.source_failures.length + result.evidence_failures.length} source or evidence issue{result.source_failures.length + result.evidence_failures.length === 1 ? "" : "s"} recorded. Review the report carefully.</div>}
             </> : <div className="source-empty"><p>Trusted sources and supporting excerpts will collect here.</p></div>}
           </aside>
         </section>
