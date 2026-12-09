@@ -30,7 +30,12 @@ from backend.services.source_processing import SourceProcessor
 from evaluation.metrics import aggregate_metrics, evaluate_artifact
 from src.config import get_settings
 
-app = FastAPI(title="Research Agent API", version="0.1.0")
+app = FastAPI(
+    title="Research Agent API",
+    version="0.1.0",
+    description="A local, evidence-first research pipeline that returns source-linked reports and auditable run artifacts.",
+    contact={"name": "Research Agent Project"},
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://localhost:5174"],

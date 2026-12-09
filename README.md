@@ -50,6 +50,8 @@ The backend currently exposes:
 - `GET /health` for service checks
 - `POST /api/research` for running the validated research pipeline and returning a cited Markdown report
 
+See [API.md](API.md) for local curl examples and links to the interactive Swagger and ReDoc documentation.
+
 The query-planning service, Tavily search client with bounded caching, explainable source ranker, SSRF-aware bounded page fetcher, HTML page cleaner, resilient source processor, source-bound evidence extractor, evidence collector, evidence validator, conflict detector, evidence report writer, Markdown report store, structured run artifact store, stage tracking, run metrics, API integration tests, and end-to-end workflow tests are implemented and connected through the research endpoint.
 
 The initial representative evaluation dataset is documented in [evaluation/README.md](evaluation/README.md) and stored in [evaluation/questions.json](evaluation/questions.json).
@@ -101,6 +103,8 @@ The component suite covers validation, history search, diagnostics, async progre
 Backend smoke tests also exercise the asynchronous lifecycle through all pipeline stages, saved-result metadata, and provider-failure reporting without external API calls.
 
 FastAPI HTTP contract tests cover health, diagnostics, validation errors, asynchronous status, cancellation, missing-run handling, and SSE responses.
+
+The generated OpenAPI schema is checked in tests so the documented core routes remain aligned with the live API.
 
 GitHub Actions runs the backend and frontend checks on every push and pull request through [.github/workflows/ci.yml](.github/workflows/ci.yml); it does not deploy the application.
 

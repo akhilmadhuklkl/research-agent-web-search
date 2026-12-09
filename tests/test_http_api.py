@@ -18,6 +18,15 @@ def test_http_health_and_diagnostics() -> None:
     assert set(diagnostics.json()) == {"backend", "providers", "configuration", "storage"}
 
 
+def test_openapi_documents_core_routes() -> None:
+    schema = TestClient(main.app).get("/openapi.json").json()
+
+    assert "evidence-first research pipeline" in schema["info"]["description"]
+    assert "/api/research/async" in schema["paths"]
+    assert "/api/research/async/{run_id}/events" in schema["paths"]
+    assert "/api/evaluation/summary" in schema["paths"]
+
+
 def test_http_validation_rejects_short_question() -> None:
     response = TestClient(main.app).post("/api/research/async", json={"question": "too short"})
 
