@@ -20,6 +20,7 @@ Review date: 2026-12-09
 - Ruff: all checks passed.
 - Documentation scan: no stale Streamlit references.
 - Ranked rerun: all five representative questions completed; manual citation review marked source correctness as partial where secondary sources were used.
+- Final safeguarded rerun: all five representative questions completed with four ranked sources per run and concise evidence output.
 - Git branch: `main` synchronized with `origin/main`.
 
 ## Known local limitations

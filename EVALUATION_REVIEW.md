@@ -37,3 +37,15 @@ The source reduction improved report focus substantially. Manual review is still
 The MVP should therefore report source uncertainty honestly. Automated citation coverage is not the same as citation correctness; the manual review score for the current rerun is **partial**, not a passing claim of 95% correctness.
 
 Final safeguards now exclude the lowest-context source tier from report candidates and reject numeric claims unless the cited passage contains the same numeric value.
+
+## Final safeguarded rerun
+
+| Topic | Sources | Evidence | Conflicts | Failures | Duration |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| RAG benefits and limitations | 4 | 7 | 0 | 7 | 23s |
+| Passkeys and passwords | 4 | 14 | 0 | 2 | 43s |
+| Relational and document databases | 4 | 4 | 0 | 4 | 15s |
+| Heat pumps in cold climates | 4 | 4 | 0 | 4 | 20s |
+| Remote work and productivity | 4 | 5 | 0 | 2 | 21s |
+
+All five runs completed. Compared with the previous rerun, evidence is more concise and the pipeline is rejecting unsupported numeric claims. Remaining failures are recorded page/provider issues, not silent omissions. The local MVP is frozen for the deployment-deferred phase.
