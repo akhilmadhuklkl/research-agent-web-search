@@ -8,7 +8,9 @@ from backend.services.conflict_detector import ConflictRecord
 from backend.services.evidence_collection import (
     EvidenceCollectionResult,
     EvidenceCollector,
+    EvidenceFailure,
 )
+from backend.services.evidence_validator import EvidenceValidator
 from backend.services.report_store import MarkdownReportStore
 from backend.services.report_writer import EvidenceReportWriter
 from backend.services.research_discovery import DiscoveryResult, ResearchDiscovery
@@ -42,6 +44,7 @@ class ResearchPipeline:
         conflict_detector: ConflictDetector,
         writer: EvidenceReportWriter | None = None,
         store: MarkdownReportStore | None = None,
+        validator: EvidenceValidator | None = None,
     ):
         self.discovery = discovery
         self.processor = processor
@@ -49,11 +52,15 @@ class ResearchPipeline:
         self.conflict_detector = conflict_detector
         self.writer = writer or EvidenceReportWriter()
         self.store = store or MarkdownReportStore()
+        self.validator = validator or EvidenceValidator()
 
     def run(self, question: str) -> ResearchRunResult:
         discovery = self.discovery.discover(question)
         processing = self.processor.process(discovery.sources)
         collection = self.collector.collect(processing.documents)
+        validation = self.validator.validate(collection.evidence, processing.documents)
+        collection.evidence = validation.evidence
+        collection.failures.extend(EvidenceFailure(url=url, error=error) for url, error in validation.failures)
         conflicts = self.conflict_detector.detect(collection.evidence)
         draft = self.writer.write(question, collection.evidence, conflicts)
         report_path = self.store.save(question, draft.markdown)
