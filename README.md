@@ -1,5 +1,9 @@
 # Research Agent with Web Search
 
+[![CI](https://github.com/akhilmadhuklkl/research-agent-web-search/actions/workflows/ci.yml/badge.svg)](https://github.com/akhilmadhuklkl/research-agent-web-search/actions/workflows/ci.yml)
+![Deployment deferred](https://img.shields.io/badge/deployment-deferred-lightgrey)
+![Security checks](https://img.shields.io/badge/security-pip--audit%20%7C%20npm%20audit-blue)
+
 An AI research assistant that searches the web, extracts evidence, and writes a concise report with source-linked citations.
 
 ## Planned workflow
@@ -97,6 +101,8 @@ The component suite covers validation, history search, diagnostics, async progre
 GitHub Actions runs the backend and frontend checks on every push and pull request through [.github/workflows/ci.yml](.github/workflows/ci.yml); it does not deploy the application.
 
 The same workflow audits Python and frontend dependencies for high-severity known vulnerabilities.
+
+CI also publishes backend and frontend coverage reports as workflow artifacts for review.
 
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 

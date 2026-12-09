@@ -4,6 +4,7 @@ fastapi
 openai
 python-dotenv
 pytest
+pytest-cov
 requests
 ruff
 uvicorn[standard]

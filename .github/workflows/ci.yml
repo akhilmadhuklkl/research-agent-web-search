@@ -26,7 +26,12 @@ jobs:
       - name: Run Ruff
         run: python -m ruff check backend src tests evaluation
       - name: Run pytest
-        run: python -m pytest tests -q
+        run: python -m pytest tests -q --cov=backend --cov=src --cov-report=term-missing --cov-report=xml
+      - name: Upload backend coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: coverage.xml
 
   frontend:
     name: Frontend checks
@@ -49,6 +54,13 @@ jobs:
         run: npx tsc -b
       - name: Run component tests
         run: npm test -- --run
+      - name: Run component coverage
+        run: npm run test:coverage
+      - name: Upload frontend coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/coverage-summary.json
       - name: Build frontend
         run: npm run build
 
