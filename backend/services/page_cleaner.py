@@ -14,6 +14,8 @@ class PageCleaner:
 
     def clean(self, page: FetchedPage) -> CleanedPage:
         """Return readable text while preserving the fetched page URL."""
+        if page.content_type == "application/pdf":
+            return self._clean_pdf(page)
         if page.content_type and page.content_type not in {"text/html", "application/xhtml+xml"}:
             raise ValueError(f"Unsupported page content type: {page.content_type}")
 
@@ -26,3 +28,17 @@ class PageCleaner:
         text = soup.get_text(" ", strip=True)
         text = re.sub(r"\s+", " ", text).strip()
         return CleanedPage(url=page.url, title=title or "Untitled page", text=text)
+
+    @staticmethod
+    def _clean_pdf(page: FetchedPage) -> CleanedPage:
+        if not page.content:
+            raise ValueError("PDF page did not include readable bytes")
+        try:
+            from pypdf import PdfReader
+        except ImportError as exc:
+            raise ValueError("PDF support requires the pypdf package") from exc
+        reader = PdfReader(page.content)
+        text = "\n".join((pdf_page.extract_text() or "") for pdf_page in reader.pages).strip()
+        if not text:
+            raise ValueError("PDF contained no readable text")
+        return CleanedPage(url=page.url, title=page.url.rsplit("/", 1)[-1] or "PDF document", text=text)

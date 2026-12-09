@@ -36,6 +36,7 @@ class PageFetcher:
             status_code=response.status_code,
             content_type=content_type,
             html=response.text[: self.settings.max_page_chars],
+            content=getattr(response, "content", response.text.encode("utf-8"))[: self.settings.max_page_chars],
         )
 
 

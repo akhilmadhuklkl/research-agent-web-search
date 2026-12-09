@@ -15,6 +15,7 @@ class FetchedPage:
     status_code: int
     content_type: str
     html: str
+    content: bytes | None = None
 
 
 @dataclass

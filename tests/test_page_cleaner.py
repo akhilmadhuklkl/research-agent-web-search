@@ -26,5 +26,5 @@ def test_cleaner_removes_page_chrome_and_normalizes_text() -> None:
 def test_cleaner_rejects_non_html_content() -> None:
     page = FetchedPage("https://example.com/file.pdf", 200, "application/pdf", "binary")
 
-    with pytest.raises(ValueError, match="Unsupported"):
+    with pytest.raises(ValueError, match="PDF page did not include readable bytes"):
         PageCleaner().clean(page)
