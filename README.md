@@ -50,6 +50,8 @@ The query-planning service, Tavily search client with bounded caching, explainab
 
 The initial representative evaluation dataset is documented in [evaluation/README.md](evaluation/README.md) and stored in [evaluation/questions.json](evaluation/questions.json).
 
+Automated baseline evaluation metrics are available in [evaluation/metrics.py](evaluation/metrics.py).
+
 ## Project structure
 
 ```text
