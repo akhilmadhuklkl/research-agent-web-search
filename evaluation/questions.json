@@ -1,0 +1,50 @@
+[
+  {
+    "id": "rag-benefits-limitations",
+    "category": "technology",
+    "question": "What are the main benefits and limitations of retrieval-augmented generation for enterprise AI systems?",
+    "expected_focus": ["accuracy", "freshness", "latency", "security"]
+  },
+  {
+    "id": "llm-energy-use",
+    "category": "science",
+    "question": "What does current research say about the energy use of training and serving large language models?",
+    "expected_focus": ["training", "inference", "measurement", "uncertainty"]
+  },
+  {
+    "id": "passkeys-vs-passwords",
+    "category": "comparison",
+    "question": "How do passkeys compare with passwords for account security and user experience?",
+    "expected_focus": ["phishing resistance", "recovery", "adoption", "usability"]
+  },
+  {
+    "id": "remote-work-productivity",
+    "category": "social-science",
+    "question": "What evidence exists about how remote work affects employee productivity and collaboration?",
+    "expected_focus": ["study design", "productivity", "collaboration", "limitations"]
+  },
+  {
+    "id": "heat-pump-operation",
+    "category": "climate",
+    "question": "How do residential heat pumps work, and what factors affect their efficiency in cold climates?",
+    "expected_focus": ["operating principle", "temperature", "efficiency", "installation"]
+  },
+  {
+    "id": "open-source-licenses",
+    "category": "software-policy",
+    "question": "What are the practical differences between permissive and copyleft open-source licenses?",
+    "expected_focus": ["redistribution", "modification", " obligations", "compatibility"]
+  },
+  {
+    "id": "vaccination-evidence",
+    "category": "health-information",
+    "question": "How should a reader interpret evidence about vaccine effectiveness across different study designs?",
+    "expected_focus": ["observational studies", "randomized trials", "confounding", "uncertainty"]
+  },
+  {
+    "id": "database-selection",
+    "category": "engineering",
+    "question": "What factors should a team compare when choosing between a relational database and a document database?",
+    "expected_focus": ["data model", "transactions", "scaling", "operational complexity"]
+  }
+]

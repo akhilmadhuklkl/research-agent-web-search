@@ -48,6 +48,8 @@ The backend currently exposes:
 
 The query-planning service, Tavily search client with bounded caching, explainable source ranker, failure-tolerant discovery orchestrator, bounded page fetcher, HTML page cleaner, resilient source processor, source-bound evidence extractor, evidence collector, evidence validator, conflict detector, evidence report writer, Markdown report store, structured run artifact store, stage tracking, run metrics, API integration tests, and end-to-end workflow tests are implemented and connected through the research endpoint.
 
+The initial representative evaluation dataset is documented in [evaluation/README.md](evaluation/README.md) and stored in [evaluation/questions.json](evaluation/questions.json).
+
 ## Project structure
 
 ```text
