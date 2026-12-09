@@ -78,6 +78,8 @@ Completed runs also include an observability summary in the UI with timing, coun
 
 The report view also shows a quality panel with citation coverage and a cautious trust indicator derived from the saved evidence artifact.
 
+Reports render grouped findings, highlighted citation markers, and validated source links for easier reading.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.

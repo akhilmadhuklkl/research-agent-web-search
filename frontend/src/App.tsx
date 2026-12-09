@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { cancelAsyncResearchRun, createAsyncResearchRun, createFollowUpRun, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
@@ -13,17 +13,42 @@ const workflowSteps = [
 ];
 const workflowStageGroups = [["discovery"], ["processing"], ["extraction"], ["validation"], ["conflicts", "report"]];
 
-function renderReport(markdown: string) {
-  return markdown.split("\n").map((line, index) => {
-    if (line.startsWith("# ")) return <h3 key={index}>{line.slice(2)}</h3>;
-    if (line.startsWith("## ")) return <h4 key={index}>{line.slice(3)}</h4>;
-    if (line.startsWith("- ")) return <li key={index}>{line.slice(2)}</li>;
-    if (/^\[\d+\]: /.test(line)) {
-      const [label, url] = line.split(": ");
-      return <p className="report-source" key={index}><strong>{label}</strong> <a href={url} target="_blank" rel="noreferrer">{url}</a></p>;
-    }
-    return line.trim() ? <p key={index}>{line}</p> : <span className="report-spacer" key={index} />;
+function renderInlineText(text: string, keyPrefix: string) {
+  const tokens = text.split(/(\[\d+(?:,\s*Page\s+\d+)?\]|\[[^\]]+\]\(https?:\/\/[^)]+\))/g).filter(Boolean);
+  return tokens.map((token, index) => {
+    if (/^\[\d+(?:,\s*Page\s+\d+)?\]$/.test(token)) return <sup className="citation-ref" key={`${keyPrefix}-citation-${index}`}>{token}</sup>;
+    const link = token.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+    if (link) return <a href={link[2]} target="_blank" rel="noreferrer" key={`${keyPrefix}-link-${index}`}>{link[1]}</a>;
+    return token;
   });
+}
+
+function renderReport(markdown: string) {
+  const lines = markdown.split("\n");
+  const rendered: ReactNode[] = [];
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index];
+    if (line.startsWith("# ")) rendered.push(<h3 key={index}>{renderInlineText(line.slice(2), `line-${index}`)}</h3>);
+    else if (line.startsWith("## ")) rendered.push(<h4 key={index}>{renderInlineText(line.slice(3), `line-${index}`)}</h4>);
+    else if (line.startsWith("- ")) {
+      const items = [];
+      const listStart = index;
+      while (index < lines.length && lines[index].startsWith("- ")) {
+        items.push(<li key={`${listStart}-${index}`}>{renderInlineText(lines[index].slice(2), `list-${index}`)}</li>);
+        index += 1;
+      }
+      rendered.push(<ul key={`list-${listStart}`}>{items}</ul>);
+      continue;
+    } else {
+      const source = line.match(/^\[(\d+)\]:\s+(https?:\/\/\S+)$/);
+      if (source) rendered.push(<p className="report-source" key={index}><strong>[{source[1]}]</strong> <a href={source[2]} target="_blank" rel="noreferrer">{source[2]}</a></p>);
+      else if (line.trim()) rendered.push(<p key={index}>{renderInlineText(line, `line-${index}`)}</p>);
+      else rendered.push(<span className="report-spacer" key={index} />);
+    }
+    index += 1;
+  }
+  return rendered;
 }
 
 function getQuality(artifact: Record<string, any>, conflicts: Array<Record<string, string>>, sourceFailures: Array<Record<string, string>>, evidenceFailures: Array<Record<string, string>>) {
