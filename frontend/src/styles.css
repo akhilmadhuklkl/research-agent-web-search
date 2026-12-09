@@ -52,6 +52,12 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .metrics-strip strong { color: #dce1ff; }
 .save-note { margin: 0.75rem 0 0; color: #8189ac; font-size: 0.76rem; }
 .save-note code { color: #aeb8f5; font-size: 0.72rem; overflow-wrap: anywhere; }
+.follow-up-form { display: grid; gap: 0.45rem; margin-top: 1rem; }
+.follow-up-form label { color: #aeb8f5; font-size: 0.78rem; font-weight: 700; }
+.follow-up-form div { display: flex; gap: 0.5rem; }
+.follow-up-form input { min-width: 0; flex: 1; border: 1px solid #ffffff24; border-radius: 999px; padding: 0.65rem 0.8rem; background: #0e1120; color: #f5f7ff; font: inherit; }
+.follow-up-form button { border: 0; border-radius: 999px; padding: 0.65rem 0.85rem; background: #a9b5ff; color: #11152d; cursor: pointer; font-weight: 800; }
+.follow-up-form button:disabled { cursor: not-allowed; opacity: 0.4; }
 .history-card { margin-top: 1rem; border: 1px solid #ffffff18; border-radius: 18px; padding: 1rem; background: #111426aa; }
 .history-card h2 { margin: 0.35rem 0 0; font-size: 1.05rem; }
 .history-list { display: grid; gap: 0.65rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }

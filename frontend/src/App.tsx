@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { createResearchRun, getResearchHistory, listResearchHistory, ResearchHistoryItem, ResearchRunAccepted } from "./api";
+import { createFollowUpRun, createResearchRun, getResearchHistory, listResearchHistory, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -32,6 +32,7 @@ export function App() {
   const [requestError, setRequestError] = useState<string | null>(null);
   const [result, setResult] = useState<ResearchRunAccepted | null>(null);
   const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
+  const [followUp, setFollowUp] = useState("");
   const trimmedQuestion = question.trim();
   const isValid = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
   const showQuestionError = question.length > 0 && !isValid;
@@ -93,6 +94,17 @@ export function App() {
     }
   }
 
+  async function handleFollowUp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!result || followUp.trim().length < MIN_QUESTION_LENGTH) return;
+    setRequestState("submitting");
+    try {
+      const next = await createFollowUpRun(result.run_id, followUp.trim());
+      setResult(next); setSubmittedQuestion(next.question); setFollowUp(""); setRequestState("completed");
+      listResearchHistory().then(setHistory).catch(() => undefined);
+    } catch { setRequestState("error"); setRequestError("The follow-up research request could not be completed."); }
+  }
+
   return (
     <main className="shell">
       <div className="app-frame">
@@ -143,6 +155,7 @@ export function App() {
           <span><strong>{result.metrics.duration_seconds}s</strong> duration</span>
         </div>}
         {result && <p className="save-note">Saved locally as <code>{result.report_path}</code> with audit data in <code>{result.artifact_path}</code>.</p>}
+        {result && <form className="follow-up-form" onSubmit={handleFollowUp}><label htmlFor="follow-up-question">Ask a follow-up</label><div><input id="follow-up-question" value={followUp} onChange={(event) => setFollowUp(event.target.value)} placeholder="What should we investigate next?" /><button type="submit" disabled={followUp.trim().length < MIN_QUESTION_LENGTH || requestState === "submitting"}>Research</button></div></form>}
         {history.length > 0 && <section className="history-card" aria-labelledby="history-title">
           <div className="card-heading"><div><span className="eyebrow">Local archive</span><h2 id="history-title">Recent research</h2></div><span className="card-badge">{history.length} runs</span></div>
           <ul className="history-list">{history.slice(0, 5).map((item) => <li key={item.run_id}><button type="button" onClick={() => openHistory(item.run_id)}>{item.question}</button><small>{item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul>

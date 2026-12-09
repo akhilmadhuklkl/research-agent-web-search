@@ -37,6 +37,7 @@ class ResearchRunResult:
     artifact_path: Path
     stages: list[str]
     metrics: dict[str, int | float]
+    history_id: str
 
 
 class ResearchPipeline:
@@ -109,7 +110,7 @@ class ResearchPipeline:
         }
         artifact["metrics"] = metrics
         artifact_path = self.artifact_store.save(question, artifact)
-        self.history_store.record(question, report_path, artifact_path, metrics)
+        history_id = self.history_store.record(question, report_path, artifact_path, metrics)
         return ResearchRunResult(
             question=question,
             discovery=discovery,
@@ -121,4 +122,5 @@ class ResearchPipeline:
             artifact_path=artifact_path,
             stages=stages,
             metrics=metrics,
+            history_id=history_id,
         )

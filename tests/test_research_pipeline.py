@@ -41,3 +41,4 @@ def test_pipeline_runs_stages_in_order_and_returns_saved_report() -> None:
     assert result.collection.evidence[0].claim == "Supported fact"
     assert "Supported fact [1]" in result.markdown
     assert result.report_path == Path("reports/test-report.md")
+    assert result.history_id

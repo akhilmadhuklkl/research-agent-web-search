@@ -23,6 +23,7 @@ def fake_result() -> SimpleNamespace:
         conflicts=[],
         stages=["discovery", "report"],
         metrics={"queries": 1, "sources": 1, "duration_seconds": 0.1},
+        history_id="saved-run",
     )
 
 

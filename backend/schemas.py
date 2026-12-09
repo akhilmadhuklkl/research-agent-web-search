@@ -11,6 +11,11 @@ class ResearchRequest(BaseModel):
     question: str = Field(min_length=12, max_length=500)
 
 
+class FollowUpRequest(BaseModel):
+    run_id: str
+    question: str = Field(min_length=12, max_length=500)
+
+
 class ResearchRunResponse(BaseModel):
     """Completed research output returned to the client."""
 

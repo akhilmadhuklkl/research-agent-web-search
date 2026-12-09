@@ -1,11 +1,14 @@
 """Initial HTTP entry point for the research agent backend."""
 
-from uuid import uuid4
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.schemas import ResearchHistoryItem, ResearchRequest, ResearchRunResponse
+from backend.schemas import (
+    FollowUpRequest,
+    ResearchHistoryItem,
+    ResearchRequest,
+    ResearchRunResponse,
+)
 from backend.services.conflict_detector import OpenAIConflictDetector
 from backend.services.evidence_collection import EvidenceCollector
 from backend.services.evidence_extractor import OpenAIEvidenceExtractor
@@ -63,7 +66,7 @@ def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
             detail="The research providers could not complete this request. Please try again.",
         ) from exc
     return ResearchRunResponse(
-        run_id=str(uuid4()),
+        run_id=result.history_id,
         status="completed",
         question=request.question.strip(),
         report_markdown=result.markdown,
@@ -93,3 +96,27 @@ def get_saved_research_run(run_id: str) -> dict:
     if item is None:
         raise HTTPException(status_code=404, detail="Research run was not found")
     return item
+
+
+@app.post("/api/research/follow-up", response_model=ResearchRunResponse)
+def create_follow_up(request: FollowUpRequest) -> ResearchRunResponse:
+    """Run a new cited report using a saved question as context."""
+    saved = _history_store.get(request.run_id)
+    if saved is None:
+        raise HTTPException(status_code=404, detail="Research run was not found")
+    combined_question = f"Original research question: {saved['question']}\nFollow-up question: {request.question.strip()}"
+    try:
+        result = build_pipeline().run(combined_question)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="The research providers could not complete this request.") from exc
+    return ResearchRunResponse(
+        run_id=result.history_id, status="completed", question=request.question.strip(),
+        report_markdown=result.markdown, report_path=str(result.report_path), artifact_path=str(result.artifact_path),
+        source_urls=[item.url for item in result.discovery.sources],
+        conflicts=[item.model_dump() for item in result.conflicts],
+        source_failures=[item.__dict__ for item in result.processing.failures],
+        evidence_failures=[item.__dict__ for item in result.collection.failures],
+        stages=result.stages, metrics=result.metrics,
+    )

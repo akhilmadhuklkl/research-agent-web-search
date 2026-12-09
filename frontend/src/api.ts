@@ -52,3 +52,12 @@ export async function getResearchHistory(runId: string): Promise<Record<string, 
   if (!response.ok) throw new Error(`Saved run request failed with status ${response.status}`);
   return response.json() as Promise<Record<string, any>>;
 }
+
+export async function createFollowUpRun(runId: string, question: string): Promise<ResearchRunAccepted> {
+  const response = await fetch(`${API_BASE_URL}/api/research/follow-up`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ run_id: runId, question }),
+  });
+  if (!response.ok) throw new Error(`Follow-up request failed with status ${response.status}`);
+  return response.json() as Promise<ResearchRunAccepted>;
+}
