@@ -1,5 +1,5 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
-import { cancelAsyncResearchRun, createAsyncResearchRun, createFollowUpRun, getEvaluationSummary, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, EvaluationSummary, ResearchHistoryItem, ResearchRunAccepted } from "./api";
+import { cancelAsyncResearchRun, createAsyncResearchRun, createFollowUpRun, getDiagnostics, getEvaluationSummary, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, Diagnostics, EvaluationSummary, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -69,6 +69,7 @@ export function App() {
   const [liveProgress, setLiveProgress] = useState<AsyncResearchState | null>(null);
   const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationSummary | null>(null);
+  const [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null);
   const [followUp, setFollowUp] = useState("");
   const [excludedDomains, setExcludedDomains] = useState("");
   const [preferredDomains, setPreferredDomains] = useState("");
@@ -82,6 +83,7 @@ export function App() {
   useEffect(() => {
     listResearchHistory().then(setHistory).catch(() => setHistory([]));
     getEvaluationSummary().then(setEvaluation).catch(() => setEvaluation(null));
+    getDiagnostics().then(setDiagnostics).catch(() => setDiagnostics(null));
   }, []);
 
   function downloadReport() {
@@ -277,6 +279,11 @@ export function App() {
             <div><strong>{(evaluation.averages.duration_seconds ?? 0).toFixed(1)}s</strong><span>Avg duration</span></div>
           </div>
           <ul className="evaluation-list">{evaluation.runs.slice(0, 5).map((run) => <li key={run.run_id}><span>{run.question}</span><small>{Math.round((run.quality.evidence_source_coverage ?? 0) * 100)}% coverage · {run.quality.evidence_count ?? 0} evidence · {new Date(run.created_at).toLocaleDateString()}</small></li>)}</ul>
+        </section>}
+        {diagnostics && <section className="diagnostics-card" aria-labelledby="diagnostics-title">
+          <div className="card-heading"><div><span className="eyebrow">Local setup</span><h2 id="diagnostics-title">System diagnostics</h2></div><span className={`run-status ${diagnostics.storage.ready && diagnostics.providers.gemini.configured && diagnostics.providers.tavily.configured ? "status-completed" : "status-error"}`}>{diagnostics.storage.ready && diagnostics.providers.gemini.configured && diagnostics.providers.tavily.configured ? "Ready" : "Needs setup"}</span></div>
+          <div className="diagnostic-list"><span>Backend <strong>{diagnostics.backend.status}</strong></span><span>Gemini key <strong>{diagnostics.providers.gemini.configured ? "configured" : "missing"}</strong></span><span>Tavily key <strong>{diagnostics.providers.tavily.configured ? "configured" : "missing"}</strong></span><span>Model <strong>{diagnostics.configuration.model}</strong></span><span>Limits <strong>{diagnostics.configuration.max_search_queries} queries · {diagnostics.configuration.max_sources} sources</strong></span><span>Reports folder <strong>{diagnostics.storage.ready ? "writable" : "not ready"}</strong></span></div>
+          {(!diagnostics.providers.gemini.configured || !diagnostics.providers.tavily.configured) && <p className="diagnostic-help">Add the missing provider key to your local <code>.env</code> file, then restart the backend.</p>}
         </section>}
         <section className="progress-card" aria-labelledby="progress-title">
           <div className="progress-heading">

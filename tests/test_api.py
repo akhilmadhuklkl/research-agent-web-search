@@ -77,3 +77,22 @@ def test_evaluation_summary_compares_saved_artifacts(monkeypatch: pytest.MonkeyP
     assert response["total_runs"] == 1
     assert response["runs"][0]["quality"]["evidence_source_coverage"] == 1.0
     assert response["averages"]["duration_seconds"] == 2.0
+
+
+def test_diagnostics_never_returns_secret_values(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    settings = SimpleNamespace(
+        openai_api_key="secret-gemini-key",
+        tavily_api_key="secret-tavily-key",
+        openai_model="gemini-flash-lite-latest",
+        max_search_queries=3,
+        max_sources=4,
+        max_page_chars=200000,
+        llm_base_url="https://example.test/",
+        reports_path=tmp_path,
+    )
+    monkeypatch.setattr(main, "get_settings", lambda: settings)
+    response = main.get_diagnostics()
+
+    assert response["providers"]["gemini"]["configured"] is True
+    assert response["providers"]["tavily"]["configured"] is True
+    assert "secret" not in str(response)

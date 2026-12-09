@@ -1,6 +1,7 @@
 """Initial HTTP entry point for the research agent backend."""
 
 import json
+import os
 import time
 from typing import Any
 
@@ -42,6 +43,20 @@ app.add_middleware(
 def health() -> dict[str, str]:
     """Return a small health response for local development."""
     return {"status": "ok", "service": "research-agent-api"}
+
+
+@app.get("/api/diagnostics")
+def get_diagnostics() -> dict[str, Any]:
+    """Return non-secret configuration and local storage diagnostics."""
+    settings = get_settings()
+    reports_path = settings.reports_path
+    reports_ready = reports_path.exists() and reports_path.is_dir() and os.access(reports_path, os.W_OK)
+    return {
+        "backend": {"status": "ok"},
+        "providers": {"gemini": {"configured": bool(settings.openai_api_key)}, "tavily": {"configured": bool(settings.tavily_api_key)}},
+        "configuration": {"model": settings.openai_model, "max_search_queries": settings.max_search_queries, "max_sources": settings.max_sources, "max_page_chars": settings.max_page_chars, "llm_base_url": settings.llm_base_url},
+        "storage": {"reports_directory": str(reports_path), "ready": reports_ready},
+    }
 
 
 _search_client = CachedSearchClient(TavilySearchClient())

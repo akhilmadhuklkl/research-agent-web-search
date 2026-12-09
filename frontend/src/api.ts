@@ -25,6 +25,7 @@ export type ResearchHistoryItem = {
   created_at: string;
 };
 export type EvaluationSummary = { total_runs: number; averages: Record<string, number>; runs: Array<{ run_id: string; question: string; created_at: string; quality: Record<string, number> }> };
+export type Diagnostics = { backend: { status: string }; providers: { gemini: { configured: boolean }; tavily: { configured: boolean } }; configuration: { model: string; max_search_queries: number; max_sources: number; max_page_chars: number; llm_base_url: string }; storage: { reports_directory: string; ready: boolean } };
 
 export type AsyncResearchAccepted = { run_id: string; status: "queued" };
 export type AsyncResearchState = {
@@ -65,6 +66,12 @@ export async function getEvaluationSummary(): Promise<EvaluationSummary> {
   const response = await fetch(`${API_BASE_URL}/api/evaluation/summary`);
   if (!response.ok) throw new Error(`Evaluation request failed with status ${response.status}`);
   return response.json() as Promise<EvaluationSummary>;
+}
+
+export async function getDiagnostics(): Promise<Diagnostics> {
+  const response = await fetch(`${API_BASE_URL}/api/diagnostics`);
+  if (!response.ok) throw new Error(`Diagnostics request failed with status ${response.status}`);
+  return response.json() as Promise<Diagnostics>;
 }
 
 export async function getResearchHistory(runId: string): Promise<Record<string, any>> {

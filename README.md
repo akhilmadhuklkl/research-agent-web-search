@@ -84,6 +84,8 @@ Saved runs can be exported as both a Markdown report and a structured JSON audit
 
 The evaluation dashboard compares recent saved runs using evidence coverage, evidence volume, conflicts, failures, and duration averages.
 
+The local setup panel reports backend reachability, provider-key presence, active limits, model selection, and report-folder readiness without exposing secrets.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.
