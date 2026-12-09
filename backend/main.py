@@ -13,6 +13,7 @@ from backend.services.query_planner import OpenAIQueryPlanner
 from backend.services.report_store import MarkdownReportStore
 from backend.services.research_discovery import ResearchDiscovery
 from backend.services.research_pipeline import ResearchPipeline
+from backend.services.search_cache import CachedSearchClient
 from backend.services.search_client import TavilySearchClient
 from backend.services.source_processing import SourceProcessor
 
@@ -31,11 +32,14 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "research-agent-api"}
 
 
+_search_client = CachedSearchClient(TavilySearchClient())
+
+
 def build_pipeline() -> ResearchPipeline:
     """Construct production services lazily so health checks need no API keys."""
     extractor = OpenAIEvidenceExtractor()
     return ResearchPipeline(
-        discovery=ResearchDiscovery(OpenAIQueryPlanner(), TavilySearchClient()),
+        discovery=ResearchDiscovery(OpenAIQueryPlanner(), _search_client),
         processor=SourceProcessor(),
         collector=EvidenceCollector(extractor),
         conflict_detector=OpenAIConflictDetector(),

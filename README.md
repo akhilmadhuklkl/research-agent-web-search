@@ -46,7 +46,7 @@ The backend currently exposes:
 - `GET /health` for service checks
 - `POST /api/research` for running the validated research pipeline and returning a cited Markdown report
 
-The query-planning service, Tavily search client, explainable source ranker, discovery orchestrator, bounded page fetcher, HTML page cleaner, resilient source processor, source-bound evidence extractor, evidence collector, evidence validator, conflict detector, evidence report writer, Markdown report store, structured run artifact store, and end-to-end research pipeline are implemented and tested independently; they are connected through the research endpoint.
+The query-planning service, Tavily search client with bounded caching, explainable source ranker, discovery orchestrator, bounded page fetcher, HTML page cleaner, resilient source processor, source-bound evidence extractor, evidence collector, evidence validator, conflict detector, evidence report writer, Markdown report store, structured run artifact store, and end-to-end research pipeline are implemented and tested independently; they are connected through the research endpoint.
 
 ## Project structure
 
