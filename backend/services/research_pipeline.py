@@ -65,10 +65,20 @@ class ResearchPipeline:
         self.artifact_store = artifact_store or RunArtifactStore()
         self.history_store = history_store or ResearchHistoryStore()
 
-    def run(self, question: str) -> ResearchRunResult:
+    def run(
+        self,
+        question: str,
+        excluded_domains: set[str] | None = None,
+        preferred_domains: set[str] | None = None,
+    ) -> ResearchRunResult:
         started = perf_counter()
         stages: list[str] = []
-        discovery = self.discovery.discover(question)
+        if excluded_domains or preferred_domains:
+            discovery = self.discovery.discover(
+                question, excluded_domains=excluded_domains, preferred_domains=preferred_domains
+            )
+        else:
+            discovery = self.discovery.discover(question)
         stages.append("discovery")
         if not discovery.sources:
             detail = discovery.failures[0]["error"] if discovery.failures else "No sources were found"

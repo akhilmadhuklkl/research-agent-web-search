@@ -57,7 +57,12 @@ def build_pipeline() -> ResearchPipeline:
 def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
     """Run research synchronously and return its cited report."""
     try:
-        result = build_pipeline().run(request.question.strip())
+        if request.excluded_domains or request.preferred_domains:
+            result = build_pipeline().run(
+                request.question.strip(), set(request.excluded_domains), set(request.preferred_domains)
+            )
+        else:
+            result = build_pipeline().run(request.question.strip())
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:

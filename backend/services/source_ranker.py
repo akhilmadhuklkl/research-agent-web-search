@@ -29,9 +29,17 @@ def source_score(source: Source) -> tuple[int, int, int]:
     return authority, metadata, content
 
 
-def rank_sources(sources: list[Source]) -> list[Source]:
+def rank_sources(sources: list[Source], preferred_domains: set[str] | None = None) -> list[Source]:
     """Sort sources best-first without changing the original objects."""
-    return sorted(sources, key=source_score, reverse=True)
+    preferred = {domain.casefold().removeprefix("www.") for domain in (preferred_domains or set())}
+    return sorted(
+        sources,
+        key=lambda source: (
+            int(urlsplit(source.url).netloc.casefold().removeprefix("www.") in preferred),
+            source_score(source),
+        ),
+        reverse=True,
+    )
 
 
 def filter_report_sources(sources: list[Source]) -> list[Source]:

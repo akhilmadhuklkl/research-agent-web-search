@@ -33,6 +33,8 @@ export function App() {
   const [result, setResult] = useState<ResearchRunAccepted | null>(null);
   const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
   const [followUp, setFollowUp] = useState("");
+  const [excludedDomains, setExcludedDomains] = useState("");
+  const [preferredDomains, setPreferredDomains] = useState("");
   const trimmedQuestion = question.trim();
   const isValid = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
   const showQuestionError = question.length > 0 && !isValid;
@@ -58,7 +60,8 @@ export function App() {
     setRequestState("submitting");
     setRequestError(null);
     try {
-      const result = await createResearchRun(trimmedQuestion);
+      const splitDomains = (value: string) => value.split(",").map((domain) => domain.trim()).filter(Boolean);
+      const result = await createResearchRun(trimmedQuestion, splitDomains(excludedDomains), splitDomains(preferredDomains));
       setSubmittedQuestion(result.question);
       setResult(result);
       setRequestState("completed");
@@ -140,6 +143,7 @@ export function App() {
           <button type="submit" disabled={!isValid || requestState === "submitting"}>
             {requestState === "submitting" ? "Researching…" : "Start research"} <span aria-hidden="true">→</span>
           </button>
+          <div className="domain-controls"><input value={preferredDomains} onChange={(event) => setPreferredDomains(event.target.value)} placeholder="Preferred domains (optional)" aria-label="Preferred domains" /><input value={excludedDomains} onChange={(event) => setExcludedDomains(event.target.value)} placeholder="Exclude domains (optional)" aria-label="Exclude domains" /></div>
         </form>
         {requestError && <p className="inline-message error-message" role="alert">{requestError}</p>}
         {submittedQuestion && (

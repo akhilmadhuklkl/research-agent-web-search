@@ -27,11 +27,11 @@ const API_BASE_URL =
   (globalThis as { __RESEARCH_API_BASE_URL__?: string }).__RESEARCH_API_BASE_URL__ ??
   "http://localhost:8010";
 
-export async function createResearchRun(question: string): Promise<ResearchRunAccepted> {
+export async function createResearchRun(question: string, excludedDomains: string[] = [], preferredDomains: string[] = []): Promise<ResearchRunAccepted> {
   const response = await fetch(`${API_BASE_URL}/api/research`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, excluded_domains: excludedDomains, preferred_domains: preferredDomains }),
   });
 
   if (!response.ok) {

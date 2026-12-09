@@ -66,6 +66,8 @@ Saved runs can be reopened through `GET /api/history/{run_id}` without spending 
 
 The frontend also supports follow-up research from a saved run through `POST /api/research/follow-up`.
 
+New runs accept optional preferred and excluded domain lists, giving users control over source selection without changing the safety validation pipeline.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.

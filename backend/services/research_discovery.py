@@ -41,9 +41,16 @@ class ResearchDiscovery:
         self.search_client = search_client
         self.max_sources = max_sources
 
-    def discover(self, question: str, max_results_per_query: int | None = None) -> DiscoveryResult:
+    def discover(
+        self,
+        question: str,
+        max_results_per_query: int | None = None,
+        excluded_domains: set[str] | None = None,
+        preferred_domains: set[str] | None = None,
+    ) -> DiscoveryResult:
         """Generate queries, search each one, and return unique sources."""
         plan = self.planner.plan(question)
+        excluded = {domain.casefold().removeprefix("www.") for domain in (excluded_domains or set())}
         sources: list[Source] = []
         failures: list[dict[str, str]] = []
         seen_urls: set[str] = set()
@@ -55,8 +62,11 @@ class ResearchDiscovery:
                 continue
             for source in results:
                 normalized = normalize_url(source.url)
+                host = urlsplit(source.url).netloc.casefold().removeprefix("www.")
+                if host in excluded or any(host.endswith(f".{domain}") for domain in excluded):
+                    continue
                 if normalized not in seen_urls:
                     seen_urls.add(normalized)
                     sources.append(source)
-        ranked_sources = rank_sources(filter_report_sources(sources))[: self.max_sources]
+        ranked_sources = rank_sources(filter_report_sources(sources), preferred_domains)[: self.max_sources]
         return DiscoveryResult(queries=plan.queries, sources=ranked_sources, failures=failures)
