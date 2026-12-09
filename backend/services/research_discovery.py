@@ -1,6 +1,6 @@
 """Orchestrate query planning and source discovery."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 from urllib.parse import urlsplit, urlunsplit
 
@@ -23,6 +23,7 @@ class DiscoveryResult:
 
     queries: list[str]
     sources: list[Source]
+    failures: list[dict[str, str]] = field(default_factory=list)
 
 
 def normalize_url(url: str) -> str:
@@ -43,11 +44,17 @@ class ResearchDiscovery:
         """Generate queries, search each one, and return unique sources."""
         plan = self.planner.plan(question)
         sources: list[Source] = []
+        failures: list[dict[str, str]] = []
         seen_urls: set[str] = set()
         for query in plan.queries:
-            for source in self.search_client.search(query, max_results_per_query):
+            try:
+                results = self.search_client.search(query, max_results_per_query)
+            except Exception as exc:  # noqa: BLE001 - continue with other queries
+                failures.append({"query": query, "error": str(exc)})
+                continue
+            for source in results:
                 normalized = normalize_url(source.url)
                 if normalized not in seen_urls:
                     seen_urls.add(normalized)
                     sources.append(source)
-        return DiscoveryResult(queries=plan.queries, sources=rank_sources(sources))
+        return DiscoveryResult(queries=plan.queries, sources=rank_sources(sources), failures=failures)

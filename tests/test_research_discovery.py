@@ -24,6 +24,7 @@ def test_discovery_deduplicates_sources_across_queries() -> None:
     )
 
     assert result.queries == ["RAG overview", "RAG overview risks"]
+    assert result.failures == []
     assert [source.title for source in result.sources] == [
         "Shared",
         "RAG overview",
@@ -33,3 +34,15 @@ def test_discovery_deduplicates_sources_across_queries() -> None:
 
 def test_normalize_url_removes_host_case_and_trailing_slash() -> None:
     assert normalize_url("HTTPS://Example.COM/source/") == "https://example.com/source"
+
+
+def test_discovery_continues_when_one_query_fails() -> None:
+    class PartialSearchClient(FakeSearchClient):
+        def search(self, query: str, max_results: int | None = None) -> list[Source]:
+            if query == "RAG overview":
+                raise RuntimeError("provider timeout")
+            return super().search(query, max_results)
+
+    result = ResearchDiscovery(FakePlanner(), PartialSearchClient()).discover("How does RAG work?", 3)
+    assert len(result.sources) == 2
+    assert result.failures == [{"query": "RAG overview", "error": "provider timeout"}]

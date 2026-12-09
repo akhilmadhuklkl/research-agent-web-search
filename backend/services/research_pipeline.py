@@ -60,7 +60,12 @@ class ResearchPipeline:
 
     def run(self, question: str) -> ResearchRunResult:
         discovery = self.discovery.discover(question)
+        if not discovery.sources:
+            detail = discovery.failures[0]["error"] if discovery.failures else "No sources were found"
+            raise ValueError(f"Research could not continue: {detail}")
         processing = self.processor.process(discovery.sources)
+        if not processing.documents:
+            raise ValueError("Research could not continue: no readable pages were found")
         collection = self.collector.collect(processing.documents)
         validation = self.validator.validate(collection.evidence, processing.documents)
         collection.evidence = validation.evidence
@@ -71,6 +76,7 @@ class ResearchPipeline:
         artifact = {
             "question": question,
             "queries": discovery.queries,
+            "discovery_failures": discovery.failures,
             "sources": [source.__dict__ for source in discovery.sources],
             "evidence": [item.__dict__ for item in collection.evidence],
             "conflicts": [item.model_dump() for item in conflicts],

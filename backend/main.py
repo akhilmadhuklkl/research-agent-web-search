@@ -2,7 +2,7 @@
 
 from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.schemas import ResearchRequest, ResearchRunResponse
@@ -50,7 +50,15 @@ def build_pipeline() -> ResearchPipeline:
 @app.post("/api/research", response_model=ResearchRunResponse)
 def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
     """Run research synchronously and return its cited report."""
-    result = build_pipeline().run(request.question.strip())
+    try:
+        result = build_pipeline().run(request.question.strip())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="The research providers could not complete this request. Please try again.",
+        ) from exc
     return ResearchRunResponse(
         run_id=str(uuid4()),
         status="completed",
