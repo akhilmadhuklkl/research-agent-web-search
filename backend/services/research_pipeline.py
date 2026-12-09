@@ -14,6 +14,7 @@ from backend.services.evidence_validator import EvidenceValidator
 from backend.services.report_store import MarkdownReportStore
 from backend.services.report_writer import EvidenceReportWriter
 from backend.services.research_discovery import DiscoveryResult, ResearchDiscovery
+from backend.services.run_artifact_store import RunArtifactStore
 from backend.services.source_processing import SourceProcessingResult, SourceProcessor
 from src.models import Evidence
 
@@ -31,6 +32,7 @@ class ResearchRunResult:
     conflicts: list[ConflictRecord]
     markdown: str
     report_path: Path
+    artifact_path: Path
 
 
 class ResearchPipeline:
@@ -45,6 +47,7 @@ class ResearchPipeline:
         writer: EvidenceReportWriter | None = None,
         store: MarkdownReportStore | None = None,
         validator: EvidenceValidator | None = None,
+        artifact_store: RunArtifactStore | None = None,
     ):
         self.discovery = discovery
         self.processor = processor
@@ -53,6 +56,7 @@ class ResearchPipeline:
         self.writer = writer or EvidenceReportWriter()
         self.store = store or MarkdownReportStore()
         self.validator = validator or EvidenceValidator()
+        self.artifact_store = artifact_store or RunArtifactStore()
 
     def run(self, question: str) -> ResearchRunResult:
         discovery = self.discovery.discover(question)
@@ -64,6 +68,16 @@ class ResearchPipeline:
         conflicts = self.conflict_detector.detect(collection.evidence)
         draft = self.writer.write(question, collection.evidence, conflicts)
         report_path = self.store.save(question, draft.markdown)
+        artifact = {
+            "question": question,
+            "queries": discovery.queries,
+            "sources": [source.__dict__ for source in discovery.sources],
+            "evidence": [item.__dict__ for item in collection.evidence],
+            "conflicts": [item.model_dump() for item in conflicts],
+            "source_failures": [item.__dict__ for item in processing.failures],
+            "evidence_failures": [item.__dict__ for item in collection.failures],
+        }
+        artifact_path = self.artifact_store.save(question, artifact)
         return ResearchRunResult(
             question=question,
             discovery=discovery,
@@ -72,4 +86,5 @@ class ResearchPipeline:
             conflicts=conflicts,
             markdown=draft.markdown,
             report_path=report_path,
+            artifact_path=artifact_path,
         )
