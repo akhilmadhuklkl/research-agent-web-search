@@ -65,4 +65,4 @@ Copy the example file and edit the new local file:
 Copy-Item .env.example .env
 ```
 
-Put real API keys only in `.env`. The `.gitignore` file excludes `.env`, and application code never prints the secret values. Provider keys are optional while we are building the non-network parts of the application; provider-specific features will give a clear error when a required key is missing.
+Put real API keys only in `.env`. The `.gitignore` file excludes `.env`, and application code never prints the secret values. The recommended no-paid-billing setup is a Gemini API key from Google AI Studio plus a Tavily free-tier key. The app uses Gemini's OpenAI-compatible endpoint by default and still supports a compatible alternative through `LLM_BASE_URL`.

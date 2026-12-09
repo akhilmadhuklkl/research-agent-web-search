@@ -44,7 +44,9 @@ class OpenAIEvidenceExtractor:
 
     def __init__(self, settings: Settings | None = None, client: Any | None = None):
         self.settings = settings or get_settings()
-        self.client = client or OpenAI(api_key=self.settings.require_openai_key())
+        self.client = client or OpenAI(
+            api_key=self.settings.require_openai_key(), base_url=self.settings.llm_base_url
+        )
 
     def extract(self, page: CleanedPage) -> list[Evidence]:
         """Extract only claims supported by the supplied page text."""

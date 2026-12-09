@@ -32,6 +32,7 @@ class Settings:
     max_sources: int
     max_page_chars: int
     reports_dir: Path
+    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
     @property
     def reports_path(self) -> Path:
@@ -42,7 +43,7 @@ class Settings:
     def require_openai_key(self) -> str:
         """Return the OpenAI key or explain how to configure it."""
         if not self.openai_api_key:
-            raise RuntimeError("OPENAI_API_KEY is not configured in .env")
+            raise RuntimeError("GEMINI_API_KEY or OPENAI_API_KEY is not configured in .env")
         return self.openai_api_key
 
     def require_tavily_key(self) -> str:
@@ -55,11 +56,14 @@ class Settings:
 def get_settings() -> Settings:
     """Build settings without exposing secret values in logs or output."""
     return Settings(
-        openai_api_key=os.getenv("OPENAI_API_KEY") or None,
+        openai_api_key=os.getenv("GEMINI_API_KEY") or os.getenv("OPENAI_API_KEY") or None,
         tavily_api_key=os.getenv("TAVILY_API_KEY") or None,
-        openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip(),
+        openai_model=os.getenv("GEMINI_MODEL", os.getenv("OPENAI_MODEL", "gemini-2.0-flash")).strip(),
         max_search_queries=_positive_int("MAX_SEARCH_QUERIES", 5),
         max_sources=_positive_int("MAX_SOURCES", 6),
         max_page_chars=_positive_int("MAX_PAGE_CHARS", 200_000),
         reports_dir=Path(os.getenv("REPORTS_DIR", "reports").strip()),
+        llm_base_url=os.getenv(
+            "LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
+        ).strip(),
     )

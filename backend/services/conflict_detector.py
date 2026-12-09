@@ -43,7 +43,9 @@ class OpenAIConflictDetector:
 
     def __init__(self, settings: Settings | None = None, client: Any | None = None):
         self.settings = settings or get_settings()
-        self.client = client or OpenAI(api_key=self.settings.require_openai_key())
+        self.client = client or OpenAI(
+            api_key=self.settings.require_openai_key(), base_url=self.settings.llm_base_url
+        )
 
     def detect(self, evidence: list[Evidence]) -> list[ConflictRecord]:
         source_urls = {item.source_url.strip() for item in evidence}

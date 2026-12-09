@@ -7,7 +7,7 @@ This runbook demonstrates the local MVP without deployment.
 1. Create the environment with `python -m venv .venv`.
 2. Install Python packages with `pip install -r requirements.txt`.
 3. From `frontend/`, install JavaScript packages with `npm install`.
-4. Copy `.env.example` to `.env` and add `OPENAI_API_KEY` and `TAVILY_API_KEY` for a real provider-backed run.
+4. Copy `.env.example` to `.env` and add a Gemini API key plus a Tavily free-tier key for a real provider-backed run.
 
 ## Start the application
 

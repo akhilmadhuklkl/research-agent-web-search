@@ -49,7 +49,9 @@ class OpenAIQueryPlanner:
 
     def __init__(self, settings: Settings | None = None, client: Any | None = None):
         self.settings = settings or get_settings()
-        self.client = client or OpenAI(api_key=self.settings.require_openai_key())
+        self.client = client or OpenAI(
+            api_key=self.settings.require_openai_key(), base_url=self.settings.llm_base_url
+        )
 
     def plan(self, question: str) -> QueryPlan:
         """Generate a validated query plan for a research question."""
