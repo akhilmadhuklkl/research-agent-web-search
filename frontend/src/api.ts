@@ -8,6 +8,7 @@ export type ResearchRunAccepted = {
   conflicts: Array<Record<string, string>>;
   source_failures: Array<Record<string, string>>;
   evidence_failures: Array<Record<string, string>>;
+  stages: string[];
 };
 
 const API_BASE_URL =

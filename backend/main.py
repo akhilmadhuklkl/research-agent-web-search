@@ -69,4 +69,5 @@ def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
         conflicts=[item.model_dump() for item in result.conflicts],
         source_failures=[item.__dict__ for item in result.processing.failures],
         evidence_failures=[item.__dict__ for item in result.collection.failures],
+        stages=result.stages,
     )

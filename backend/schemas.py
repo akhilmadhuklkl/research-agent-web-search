@@ -23,3 +23,4 @@ class ResearchRunResponse(BaseModel):
     conflicts: list[dict[str, str]]
     source_failures: list[dict[str, str]]
     evidence_failures: list[dict[str, str]]
+    stages: list[str]

@@ -86,7 +86,7 @@ export function App() {
               <span className="eyebrow">Pipeline preview</span>
               <h2 id="progress-title">Research stages</h2>
             </div>
-            <span className="step-count">{result ? `${workflowSteps.length}/${workflowSteps.length}` : `0/${workflowSteps.length}`}</span>
+            <span className="step-count">{result ? `${result.stages.length}/${workflowSteps.length}` : `0/${workflowSteps.length}`}</span>
           </div>
           <ol className="progress-list">
             {workflowSteps.map((step) => (
