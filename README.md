@@ -98,6 +98,8 @@ Frontend component tests run with Vitest and Testing Library. The project uses R
 
 The component suite covers validation, history search, diagnostics, async progress, cancellation, and completed report loading.
 
+Backend smoke tests also exercise the asynchronous lifecycle through all pipeline stages, saved-result metadata, and provider-failure reporting without external API calls.
+
 GitHub Actions runs the backend and frontend checks on every push and pull request through [.github/workflows/ci.yml](.github/workflows/ci.yml); it does not deploy the application.
 
 The same workflow audits Python and frontend dependencies for high-severity known vulnerabilities.
