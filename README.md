@@ -68,6 +68,8 @@ The frontend also supports follow-up research from a saved run through `POST /ap
 
 New runs accept optional preferred and excluded domain lists, giving users control over source selection without changing the safety validation pipeline.
 
+Background runs are available through `/api/research/async`, status polling, and Server-Sent Events at `/api/research/async/{run_id}/events`.
+
 The real-run quality findings and source-ranking improvements are documented in [EVALUATION_REVIEW.md](EVALUATION_REVIEW.md).
 
 Optional local UX improvements are being added after MVP completion; deployment remains a separate future phase.

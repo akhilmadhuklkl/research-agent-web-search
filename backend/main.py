@@ -1,7 +1,12 @@
 """Initial HTTP entry point for the research agent backend."""
 
+import json
+import time
+from typing import Any
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 
 from backend.schemas import (
     FollowUpRequest,
@@ -9,6 +14,7 @@ from backend.schemas import (
     ResearchRequest,
     ResearchRunResponse,
 )
+from backend.services.async_runs import AsyncRunManager
 from backend.services.conflict_detector import OpenAIConflictDetector
 from backend.services.evidence_collection import EvidenceCollector
 from backend.services.evidence_extractor import OpenAIEvidenceExtractor
@@ -53,6 +59,9 @@ def build_pipeline() -> ResearchPipeline:
     )
 
 
+_async_runs = AsyncRunManager(build_pipeline)
+
+
 @app.post("/api/research", response_model=ResearchRunResponse)
 def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
     """Run research synchronously and return its cited report."""
@@ -84,6 +93,50 @@ def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
         stages=result.stages,
         metrics=result.metrics,
     )
+
+
+@app.post("/api/research/async")
+def create_async_research_run(request: ResearchRequest) -> dict[str, str]:
+    """Queue a local background research run and return its polling ID."""
+    run_id = _async_runs.submit(
+        request.question.strip(), set(request.excluded_domains), set(request.preferred_domains)
+    )
+    return {"run_id": run_id, "status": "queued"}
+
+
+@app.get("/api/research/async/{run_id}")
+def get_async_research_run(run_id: str) -> dict[str, Any]:
+    """Return the current state of a background research run."""
+    run = _async_runs.get(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Async research run was not found")
+    if run.get("status") == "completed":
+        result = run["result"]
+        run["report_path"] = str(result.report_path)
+        run["artifact_path"] = str(result.artifact_path)
+        run["metrics"] = result.metrics
+    run.pop("result", None)
+    return run
+
+
+@app.get("/api/research/async/{run_id}/events")
+def stream_async_research_events(run_id: str) -> StreamingResponse:
+    """Stream background run state as Server-Sent Events."""
+    if _async_runs.get(run_id) is None:
+        raise HTTPException(status_code=404, detail="Async research run was not found")
+
+    def events():
+        while True:
+            state = _async_runs.get(run_id)
+            if state is None:
+                break
+            state.pop("result", None)
+            yield f"data: {json.dumps(state)}\n\n"
+            if state["status"] in {"completed", "failed"}:
+                break
+            time.sleep(0.5)
+
+    return StreamingResponse(events(), media_type="text/event-stream")
 
 
 @app.get("/api/history", response_model=list[ResearchHistoryItem])
