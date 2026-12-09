@@ -30,6 +30,8 @@ Open `http://localhost:5174` and submit questions from `evaluation/questions.jso
 
 Confirm that the interface shows the completed stages, run metrics, cited Markdown report, source links, warnings, and a Markdown download button. Confirm that the `reports/` directory contains both a `.md` report and a `.json` structured artifact.
 
+Provider rate limits, PDF-only pages, and pages with no readable text appear as run warnings. They are intentionally preserved in the JSON artifact instead of being hidden.
+
 ## Current verification status
 
 The codebase has been verified with the provider-free automated suite. A live provider-backed demonstration requires local API keys in `.env`; secrets must never be committed.

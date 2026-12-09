@@ -75,4 +75,5 @@ class OpenAIEvidenceExtractor:
         if not content:
             raise ValueError("Model returned empty evidence")
         payload = json.loads(content)
-        return parse_evidence_records(payload.get("evidence", []), page.url)
+        records = payload if isinstance(payload, list) else payload.get("evidence", [])
+        return parse_evidence_records(records, page.url)
