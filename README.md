@@ -100,6 +100,8 @@ The component suite covers validation, history search, diagnostics, async progre
 
 Backend smoke tests also exercise the asynchronous lifecycle through all pipeline stages, saved-result metadata, and provider-failure reporting without external API calls.
 
+FastAPI HTTP contract tests cover health, diagnostics, validation errors, asynchronous status, cancellation, missing-run handling, and SSE responses.
+
 GitHub Actions runs the backend and frontend checks on every push and pull request through [.github/workflows/ci.yml](.github/workflows/ci.yml); it does not deploy the application.
 
 The same workflow audits Python and frontend dependencies for high-severity known vulnerabilities.

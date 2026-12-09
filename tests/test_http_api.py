@@ -1,0 +1,56 @@
+from pathlib import Path
+from types import SimpleNamespace
+
+from fastapi.testclient import TestClient
+
+from backend import main
+
+
+def test_http_health_and_diagnostics() -> None:
+    client = TestClient(main.app)
+
+    health = client.get("/health")
+    diagnostics = client.get("/api/diagnostics")
+
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+    assert diagnostics.status_code == 200
+    assert set(diagnostics.json()) == {"backend", "providers", "configuration", "storage"}
+
+
+def test_http_validation_rejects_short_question() -> None:
+    response = TestClient(main.app).post("/api/research/async", json={"question": "too short"})
+
+    assert response.status_code == 422
+    assert "question" in response.text
+
+
+def test_http_async_contract_and_sse(monkeypatch) -> None:
+    state = {"run_id": "http-run", "status": "completed", "question": "A valid research question", "stages": ["report"]}
+    state["result"] = SimpleNamespace(history_id="history-1", report_path=Path("report.md"), artifact_path=Path("audit.json"), metrics={"sources": 1})
+
+    class FakeAsyncRuns:
+        def submit(self, question: str, excluded: set[str], preferred: set[str]) -> str:
+            return "http-run"
+
+        def get(self, run_id: str) -> dict:
+            return dict(state) if run_id == "http-run" else None
+
+        def cancel(self, run_id: str) -> bool:
+            return run_id == "http-run"
+
+    monkeypatch.setattr(main, "_async_runs", FakeAsyncRuns())
+    client = TestClient(main.app)
+
+    queued = client.post("/api/research/async", json={"question": "A valid research question"})
+    status = client.get("/api/research/async/http-run")
+    events = client.get("/api/research/async/http-run/events")
+    cancelled = client.delete("/api/research/async/http-run")
+    missing = client.get("/api/research/async/missing")
+
+    assert queued.json() == {"run_id": "http-run", "status": "queued"}
+    assert status.json()["status"] == "completed"
+    assert "data:" in events.text
+    assert events.headers["content-type"].startswith("text/event-stream")
+    assert cancelled.json() == {"run_id": "http-run", "status": "cancelled"}
+    assert missing.status_code == 404
