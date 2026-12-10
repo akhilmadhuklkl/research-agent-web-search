@@ -1,12 +1,13 @@
-# Security review
+# Security
 
-The local MVP applies these safeguards:
+## Local secrets
 
-- Secrets are loaded from `.env`, which is ignored and never committed.
-- Page fetching accepts only HTTP(S) URLs without embedded credentials.
-- Resolved private, loopback, link-local, and reserved IP addresses are rejected to reduce SSRF risk.
-- Page text is bounded by `MAX_PAGE_CHARS`.
-- Provider errors are translated into safe API messages without exposing exception details to clients.
-- Reports and artifacts use generated safe filenames below the configured reports directory.
+Keep API keys and Supabase credentials in the untracked `.env` file. The repository includes `.env.example` only as a placeholder template. Never commit a real API key, Supabase secret, service-role key, or access token.
 
-Before deployment, add authentication, rate limiting, stricter outbound egress controls, prompt-injection defenses, dependency scanning, and a production secret manager.
+The frontend may use only the Supabase publishable key. Backend-only secrets must never be placed in `frontend/.env.local` or bundled into the browser build.
+
+## Automated checks
+
+GitHub Actions runs Python and npm dependency audits plus a Gitleaks repository scan on pushes and pull requests. Dependabot is configured to propose weekly dependency updates.
+
+If a credential is accidentally committed, revoke it immediately, remove it from the repository history, and replace it with a newly generated credential.
