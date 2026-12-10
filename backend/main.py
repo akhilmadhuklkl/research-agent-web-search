@@ -204,7 +204,7 @@ def cancel_async_research_run(run_id: str, _user: AuthenticatedUser | None = aut
     return {"run_id": run_id, "status": "cancelled"}
 
 
-@app.get("/api/research/async/{run_id}/events")
+@app.get("/api/research/async/{run_id}/events", responses={200: {"content": {"text/event-stream": {}}}})
 def stream_async_research_events(run_id: str, _user: AuthenticatedUser | None = auth_dependency) -> StreamingResponse:
     """Stream background run state as Server-Sent Events."""
     owner_id = _user.id if _user else None
