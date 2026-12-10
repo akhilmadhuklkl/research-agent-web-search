@@ -73,7 +73,7 @@ _search_client = CachedSearchClient(TavilySearchClient())
 _history_store = ResearchHistoryStore()
 
 
-def build_pipeline() -> ResearchPipeline:
+def build_pipeline(history_store: ResearchHistoryStore | SupabaseHistoryStore | None = None) -> ResearchPipeline:
     """Construct production services lazily so health checks need no API keys."""
     extractor = OpenAIEvidenceExtractor()
     return ResearchPipeline(
@@ -82,6 +82,7 @@ def build_pipeline() -> ResearchPipeline:
         collector=EvidenceCollector(extractor),
         conflict_detector=OpenAIConflictDetector(),
         store=MarkdownReportStore(),
+        history_store=history_store,
     )
 
 
@@ -135,18 +136,20 @@ def create_research_run(request: ResearchRequest, http_request: Request = None, 
 
 
 @app.post("/api/research/async")
-def create_async_research_run(request: ResearchRequest, _user: AuthenticatedUser | None = auth_dependency) -> dict[str, str]:
+def create_async_research_run(request: ResearchRequest, http_request: Request = None, _user: AuthenticatedUser | None = auth_dependency) -> dict[str, str]:
     """Queue a local background research run and return its polling ID."""
-    run_id = _async_runs.submit(
-        request.question.strip(), set(request.excluded_domains), set(request.preferred_domains)
-    )
+    history_store = get_history_store(http_request, _user) if _user else None
+    if _user:
+        run_id = _async_runs.submit(request.question.strip(), set(request.excluded_domains), set(request.preferred_domains), history_store, _user.id)
+    else:
+        run_id = _async_runs.submit(request.question.strip(), set(request.excluded_domains), set(request.preferred_domains))
     return {"run_id": run_id, "status": "queued"}
 
 
 @app.get("/api/research/async/{run_id}")
 def get_async_research_run(run_id: str, _user: AuthenticatedUser | None = auth_dependency) -> dict[str, Any]:
     """Return the current state of a background research run."""
-    run = _async_runs.get(run_id)
+    run = _async_runs.get(run_id, _user.id) if _user else _async_runs.get(run_id)
     if run is None:
         raise HTTPException(status_code=404, detail="Async research run was not found")
     if run.get("status") == "completed":
@@ -162,8 +165,11 @@ def get_async_research_run(run_id: str, _user: AuthenticatedUser | None = auth_d
 @app.delete("/api/research/async/{run_id}")
 def cancel_async_research_run(run_id: str, _user: AuthenticatedUser | None = auth_dependency) -> dict[str, str]:
     """Request cancellation of a queued or running background research run."""
-    if not _async_runs.cancel(run_id):
-        if _async_runs.get(run_id) is None:
+    owner_id = _user.id if _user else None
+    cancelled = _async_runs.cancel(run_id, owner_id) if _user else _async_runs.cancel(run_id)
+    if not cancelled:
+        existing = _async_runs.get(run_id, owner_id) if _user else _async_runs.get(run_id)
+        if existing is None:
             raise HTTPException(status_code=404, detail="Async research run was not found")
         raise HTTPException(status_code=409, detail="Research run is already finished")
     return {"run_id": run_id, "status": "cancelled"}
@@ -172,12 +178,14 @@ def cancel_async_research_run(run_id: str, _user: AuthenticatedUser | None = aut
 @app.get("/api/research/async/{run_id}/events")
 def stream_async_research_events(run_id: str, _user: AuthenticatedUser | None = auth_dependency) -> StreamingResponse:
     """Stream background run state as Server-Sent Events."""
-    if _async_runs.get(run_id) is None:
+    owner_id = _user.id if _user else None
+    existing = _async_runs.get(run_id, owner_id) if _user else _async_runs.get(run_id)
+    if existing is None:
         raise HTTPException(status_code=404, detail="Async research run was not found")
 
     def events():
         while True:
-            state = _async_runs.get(run_id)
+            state = _async_runs.get(run_id, owner_id) if _user else _async_runs.get(run_id)
             if state is None:
                 break
             state.pop("result", None)
