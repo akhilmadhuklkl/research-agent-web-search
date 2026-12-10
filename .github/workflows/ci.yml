@@ -54,7 +54,7 @@ jobs:
         run: npx tsc -b
       - name: Run component tests
         run: npm test -- --run
-      - name: Run component coverage
+      - name: Run component coverage and enforce thresholds
         run: npm run test:coverage
       - name: Upload frontend coverage
         uses: actions/upload-artifact@v4
