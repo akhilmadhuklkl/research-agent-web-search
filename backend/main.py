@@ -18,6 +18,7 @@ from backend.schemas import (
     ResearchRequest,
     ResearchRunResponse,
 )
+from backend.security import security_headers_middleware
 from backend.services.async_runs import AsyncRunManager
 from backend.services.conflict_detector import OpenAIConflictDetector
 from backend.services.evidence_collection import EvidenceCollector
@@ -48,11 +49,12 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174"],
+    allow_origins=get_settings().cors_allowed_origins,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type", "Authorization"],
 )
 app.middleware("http")(correlation_middleware)
+app.middleware("http")(security_headers_middleware)
 
 
 @app.get("/health")

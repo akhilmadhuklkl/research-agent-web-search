@@ -38,6 +38,7 @@ class Settings:
     supabase_auth_enabled: bool = False
     rate_limit_max_requests: int = 30
     rate_limit_window_seconds: int = 60
+    cors_allowed_origins: tuple[str, ...] = ("http://localhost:5173", "http://localhost:5174")
 
     @property
     def reports_path(self) -> Path:
@@ -76,4 +77,5 @@ def get_settings() -> Settings:
         supabase_auth_enabled=os.getenv("SUPABASE_AUTH_ENABLED", "false").strip().lower() in {"1", "true", "yes"},
         rate_limit_max_requests=_positive_int("RATE_LIMIT_MAX_REQUESTS", 30),
         rate_limit_window_seconds=_positive_int("RATE_LIMIT_WINDOW_SECONDS", 60),
+        cors_allowed_origins=tuple(origin.strip() for origin in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:5174").split(",") if origin.strip()),
     )

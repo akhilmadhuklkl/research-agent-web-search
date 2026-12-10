@@ -15,6 +15,9 @@ def test_http_health_and_diagnostics() -> None:
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
     assert health.headers["X-Request-ID"]
+    assert health.headers["X-Content-Type-Options"] == "nosniff"
+    assert health.headers["X-Frame-Options"] == "DENY"
+    assert health.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
     assert diagnostics.status_code == 200
     assert set(diagnostics.json()) == {"backend", "providers", "configuration", "storage", "authentication", "supabase_history"}
 
