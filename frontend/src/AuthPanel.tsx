@@ -12,7 +12,9 @@ export function AuthPanel() {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => setUserEmail(data.session?.user.email ?? null));
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserEmail(session?.user.email ?? null));
-    return () => data.subscription.unsubscribe();
+    const onExpired = () => { setUserEmail(null); setMessage("Your session expired. Please sign in again."); };
+    window.addEventListener("research-auth-expired", onExpired);
+    return () => { data.subscription.unsubscribe(); window.removeEventListener("research-auth-expired", onExpired); };
   }, []);
 
   if (!supabaseConfigured || !supabase) return <span className="environment-badge">Local mode</span>;

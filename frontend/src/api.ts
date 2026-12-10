@@ -40,6 +40,13 @@ export type AsyncResearchState = {
 
 import { supabase } from "./supabase";
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 const API_BASE_URL =
   (globalThis as { __RESEARCH_API_BASE_URL__?: string }).__RESEARCH_API_BASE_URL__ ??
   "http://localhost:8010";
@@ -54,7 +61,12 @@ async function authorizedFetch(input: RequestInfo | URL, init: RequestInit = {})
       hasAuthHeader = true;
     }
   }
-  return hasAuthHeader || init.headers ? fetch(input, { ...init, headers }) : fetch(input, init);
+  const response = hasAuthHeader || init.headers ? await fetch(input, { ...init, headers }) : await fetch(input, init);
+  if (response.status === 401) {
+    window.dispatchEvent(new CustomEvent("research-auth-expired"));
+    await supabase?.auth.signOut();
+  }
+  return response;
 }
 
 export async function createResearchRun(question: string, excludedDomains: string[] = [], preferredDomains: string[] = []): Promise<ResearchRunAccepted> {

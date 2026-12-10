@@ -30,6 +30,15 @@ describe("frontend API client", () => {
     expect(fetchMock).toHaveBeenLastCalledWith("http://localhost:8010/api/research/async/run-1", { method: "DELETE" });
   });
 
+  it("notifies the UI when an authenticated session expires", async () => {
+    const expired = vi.fn();
+    window.addEventListener("research-auth-expired", expired);
+    fetchMock.mockResolvedValue({ ok: false, status: 401 });
+    await expect(createAsyncResearchRun("How does session recovery work?")).rejects.toThrow("status 401");
+    expect(expired).toHaveBeenCalledTimes(1);
+    window.removeEventListener("research-auth-expired", expired);
+  });
+
   it("sends an authenticated fetch request for the progress stream", async () => {
     const onUpdate = vi.fn();
     const onError = vi.fn();
