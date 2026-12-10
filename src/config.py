@@ -36,6 +36,8 @@ class Settings:
     supabase_url: str | None = None
     supabase_publishable_key: str | None = None
     supabase_auth_enabled: bool = False
+    rate_limit_max_requests: int = 30
+    rate_limit_window_seconds: int = 60
 
     @property
     def reports_path(self) -> Path:
@@ -72,4 +74,6 @@ def get_settings() -> Settings:
         supabase_url=os.getenv("SUPABASE_URL") or None,
         supabase_publishable_key=os.getenv("SUPABASE_PUBLISHABLE_KEY") or None,
         supabase_auth_enabled=os.getenv("SUPABASE_AUTH_ENABLED", "false").strip().lower() in {"1", "true", "yes"},
+        rate_limit_max_requests=_positive_int("RATE_LIMIT_MAX_REQUESTS", 30),
+        rate_limit_window_seconds=_positive_int("RATE_LIMIT_WINDOW_SECONDS", 60),
     )

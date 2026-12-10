@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
 from backend.auth import AuthenticatedUser, require_user
+from backend.rate_limit import enforce_research_rate_limit
 from backend.schemas import (
     FollowUpRequest,
     ResearchHistoryItem,
@@ -36,6 +37,7 @@ from evaluation.metrics import aggregate_metrics, evaluate_artifact
 from src.config import get_settings
 
 auth_dependency = Depends(require_user)
+rate_limit_dependency = Depends(enforce_research_rate_limit)
 
 app = FastAPI(
     title="Research Agent API",
@@ -107,7 +109,7 @@ _async_runs = AsyncRunManager(build_pipeline)
 
 
 @app.post("/api/research", response_model=ResearchRunResponse)
-def create_research_run(request: ResearchRequest, http_request: Request = None, _user: AuthenticatedUser | None = auth_dependency) -> ResearchRunResponse:
+def create_research_run(request: ResearchRequest, http_request: Request = None, _user: AuthenticatedUser | None = auth_dependency, _rate_limit: None = rate_limit_dependency) -> ResearchRunResponse:
     """Run research synchronously and return its cited report."""
     try:
         history_store = get_history_store(http_request, _user)
@@ -143,7 +145,7 @@ def create_research_run(request: ResearchRequest, http_request: Request = None, 
 
 
 @app.post("/api/research/async")
-def create_async_research_run(request: ResearchRequest, http_request: Request = None, _user: AuthenticatedUser | None = auth_dependency) -> dict[str, str]:
+def create_async_research_run(request: ResearchRequest, http_request: Request = None, _user: AuthenticatedUser | None = auth_dependency, _rate_limit: None = rate_limit_dependency) -> dict[str, str]:
     """Queue a local background research run and return its polling ID."""
     history_store = get_history_store(http_request, _user) if _user else None
     if _user:
@@ -243,7 +245,7 @@ def get_evaluation_summary(limit: int = 20, _user: AuthenticatedUser | None = au
 
 
 @app.post("/api/research/follow-up", response_model=ResearchRunResponse)
-def create_follow_up(request: FollowUpRequest, _user: AuthenticatedUser | None = auth_dependency) -> ResearchRunResponse:
+def create_follow_up(request: FollowUpRequest, _user: AuthenticatedUser | None = auth_dependency, _rate_limit: None = rate_limit_dependency) -> ResearchRunResponse:
     """Run a new cited report using a saved question as context."""
     saved = _history_store.get(request.run_id)
     if saved is None:
