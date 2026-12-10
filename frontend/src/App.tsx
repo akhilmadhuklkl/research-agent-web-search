@@ -76,6 +76,7 @@ export function App() {
   const [followUp, setFollowUp] = useState("");
   const [excludedDomains, setExcludedDomains] = useState("");
   const [preferredDomains, setPreferredDomains] = useState("");
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
   const trimmedQuestion = question.trim();
   const isValid = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
   const showQuestionError = question.length > 0 && !isValid;
@@ -115,6 +116,23 @@ export function App() {
     link.download = "research-audit.json";
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function copyReport() {
+    if (!result) return;
+    try { await navigator.clipboard.writeText(result.report_markdown); setExportMessage("Report copied"); }
+    catch { setExportMessage("Copy is unavailable in this browser"); }
+  }
+
+  async function shareReport() {
+    if (!result) return;
+    try {
+      const share = (navigator as Navigator & { share?: Navigator["share"] }).share;
+      const canShare = typeof share === "function";
+      if (canShare) await share({ title: result.question, text: result.report_markdown });
+      else await navigator.clipboard.writeText(result.report_markdown);
+      setExportMessage(canShare ? "Share sheet opened" : "Report copied for sharing");
+    } catch { setExportMessage("Sharing was cancelled"); }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -325,7 +343,7 @@ export function App() {
                 <span className="eyebrow">Your synthesis</span>
                 <h2 id="report-title">Research report</h2>
               </div>
-              {result ? <div className="download-actions"><button className="download-button" type="button" onClick={downloadReport}>Download .md</button>{result.audit_artifact && <button className="download-button" type="button" onClick={downloadAudit}>Download audit .json</button>}</div> : <span className="card-badge">Markdown</span>}
+              {result ? <div className="download-actions"><button className="download-button" type="button" onClick={copyReport}>Copy report</button><button className="download-button" type="button" onClick={shareReport}>Share</button><button className="download-button" type="button" onClick={downloadReport}>Download .md</button>{result.audit_artifact && <button className="download-button" type="button" onClick={downloadAudit}>Download audit .json</button>}{exportMessage && <span className="export-message" role="status">{exportMessage}</span>}</div> : <span className="card-badge">Markdown</span>}
             </div>
             {result ? <div className="report-content">{renderReport(result.report_markdown)}</div> : <div className="empty-state">
               <span className="empty-icon" aria-hidden="true">✦</span>

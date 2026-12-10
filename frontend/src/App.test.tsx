@@ -63,6 +63,22 @@ describe("Research Agent UI", () => {
     expect(api.cancelAsyncResearchRun).toHaveBeenCalledWith("async-1");
   });
 
+  it("copies a completed report for export", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.createAsyncResearchRun).mockResolvedValue({ run_id: "async-copy", status: "queued" });
+    vi.mocked(api.streamAsyncResearch).mockImplementation((_runId, onUpdate) => {
+      onUpdate({ run_id: "async-copy", status: "completed", stages: ["report"], history_id: "saved-copy" });
+      return { close: vi.fn() };
+    });
+    vi.mocked(api.getResearchHistory).mockResolvedValue({ run_id: "saved-copy", question: "How do research agents work?", report_markdown: "# Report", report_path: "report.md", artifact_path: "audit.json", metrics: {}, artifact: {} });
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    render(<App />);
+    await user.type(screen.getByLabelText("What do you want to research?"), "How do research agents work?");
+    await user.click(screen.getByRole("button", { name: /start research/i }));
+    await user.click(await screen.findByRole("button", { name: "Copy report" }));
+    expect(await screen.findByText("Report copied")).toBeInTheDocument();
+  });
+
   it("loads a completed report after the async stream finishes", async () => {
     const user = userEvent.setup();
     vi.mocked(api.createAsyncResearchRun).mockResolvedValue({ run_id: "async-2", status: "queued" });
