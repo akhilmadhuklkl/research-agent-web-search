@@ -28,6 +28,8 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
 .auth-form input { width: 8rem; border: 1px solid #ffffff1c; border-radius: 999px; padding: 0.4rem 0.6rem; background: #0e1120; color: #dce1ff; font-size: 0.72rem; }
 .auth-form button, .auth-status button { border: 1px solid #ffffff24; border-radius: 999px; padding: 0.4rem 0.65rem; background: #252c59; color: #d9deff; cursor: pointer; font-size: 0.72rem; }
 .auth-form button:disabled, .auth-status button:disabled { cursor: not-allowed; opacity: 0.5; }
+.auth-links { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.auth-links button { border: 0; padding: 0.25rem; background: transparent; color: #aeb8f5; font-size: 0.66rem; }
 .auth-status { color: #9de0c6; font-size: 0.72rem; }
 .auth-message { color: #f0c98b; font-size: 0.7rem; }
 .footer-note { padding: 1.1rem 0.4rem 0.5rem; color: #697293; font-size: 0.75rem; text-align: center; }

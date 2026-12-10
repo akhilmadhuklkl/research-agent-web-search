@@ -25,6 +25,6 @@ The application still uses local SQLite history by default. The Supabase table i
 
 The frontend now includes an opt-in public Supabase client foundation. It only reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; when either value is missing, no Supabase client is created and the existing local mode remains active.
 
-When those frontend values are present, the header displays a sign-in form and session-aware sign-out control. Authenticated REST requests and the async progress stream automatically receive the current Supabase access token without placing it in a URL.
+When those frontend values are present, the header displays sign-in, account creation, password reset, and session-aware sign-out controls. Authenticated REST requests and the async progress stream automatically receive the current Supabase access token without placing it in a URL. Supabase email confirmation and reset-email behavior must be configured in the Supabase Auth dashboard when using those flows.
 
 The backend now has opt-in bearer-token verification through Supabase Auth. To enable it locally, set `SUPABASE_AUTH_ENABLED=true`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY` in the backend `.env`. The backend sends the bearer token to Supabase's `/auth/v1/user` endpoint and uses the returned identity; it never trusts a user ID supplied by the browser. Synchronous and asynchronous runs now carry the verified identity into the history repository, and asynchronous run status/cancellation is owner-scoped.
