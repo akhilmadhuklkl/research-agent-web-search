@@ -86,6 +86,8 @@ export function App() {
   const completedWorkflowSteps = result ? workflowSteps.length : workflowStageGroups.filter((group) => group.every((stage) => liveProgress?.stages.includes(stage))).length;
   const filteredHistory = history.filter((item) => item.question.toLowerCase().includes(historySearch.trim().toLowerCase()) && (historyStatus === "all" || item.status === historyStatus));
   const evidenceRecords = result?.audit_artifact?.evidence ?? [];
+  const timelineStages = result?.stages ?? liveProgress?.stages ?? [];
+  const timelineCurrent = liveProgress?.current_stage ?? null;
 
   useEffect(() => {
     const markOnline = () => setOnline(true);
@@ -284,7 +286,7 @@ export function App() {
             <div><span>Conflicts</span><strong>{result ? result.conflicts.length : "—"}</strong></div>
             <div><span>Issues</span><strong>{result ? result.source_failures.length + result.evidence_failures.length : "—"}</strong></div>
           </div>
-            {result && <div className="audit-timeline"><span className="eyebrow">Audit timeline</span><ol>{result.stages.map((stage, index) => <li key={`${stage}-${index}`}><span className="timeline-marker">✓</span><div><strong>{stage}</strong><small>Completed successfully</small></div></li>)}</ol></div>}
+            {(result || liveProgress) && <div className="audit-timeline"><span className="eyebrow">Audit timeline</span><ol>{timelineStages.map((stage, index) => { const isCurrent = !result && stage === timelineCurrent; const isFailed = !result && liveProgress?.status === "failed" && isCurrent; return <li className={isCurrent ? "timeline-active" : isFailed ? "timeline-failed" : ""} key={`${stage}-${index}`}><span className="timeline-marker">{isFailed ? "!" : isCurrent ? "•" : "✓"}</span><div><strong>{stage}</strong><small>{isFailed ? "Failed" : isCurrent ? "In progress" : "Completed successfully"}</small></div></li>; })}{!result && liveProgress?.status === "cancelled" && <li className="timeline-failed"><span className="timeline-marker">×</span><div><strong>Run cancelled</strong><small>Stopped by the user</small></div></li>}</ol></div>}
         </section>}
         {result?.quality && <section className="quality-card" aria-labelledby="quality-title">
           <div className="card-heading"><div><span className="eyebrow">Evidence review</span><h2 id="quality-title">Report quality</h2></div><span className={`trust-badge trust-${result.quality.trust}`}>{result.quality.trust === "high" ? "Ready to use" : result.quality.trust === "review" ? "Review first" : "Low confidence"}</span></div>
