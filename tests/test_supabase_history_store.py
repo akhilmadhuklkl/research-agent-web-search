@@ -2,7 +2,13 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from backend.services.supabase_history_store import SupabaseHistoryStore
+import pytest
+import requests
+
+from backend.services.supabase_history_store import (
+    SupabaseHistoryError,
+    SupabaseHistoryStore,
+)
 
 
 def test_supabase_history_store_records_and_reads_user_scoped_rows(monkeypatch, tmp_path: Path) -> None:
@@ -26,3 +32,10 @@ def test_supabase_history_store_records_and_reads_user_scoped_rows(monkeypatch, 
     assert store.list_recent(5)[0]["run_id"] == "run-1"
     assert store.get("run-1")["report_markdown"] == "# Report"
     assert calls[0][1]["json"]["user_id"] == "user-1"
+
+
+def test_supabase_history_store_translates_network_failures(monkeypatch) -> None:
+    monkeypatch.setattr("backend.services.supabase_history_store.requests.get", lambda *args, **kwargs: (_ for _ in ()).throw(requests.ConnectionError("offline")))
+    store = SupabaseHistoryStore("https://project.supabase.co", "publishable", "token", "user-1")
+    with pytest.raises(SupabaseHistoryError, match="temporarily unavailable"):
+        store.list_recent()

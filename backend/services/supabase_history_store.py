@@ -8,6 +8,10 @@ from uuid import uuid4
 import requests
 
 
+class SupabaseHistoryError(RuntimeError):
+    """Raised when the hosted history service cannot complete a request."""
+
+
 class SupabaseHistoryStore:
     """Persist the same history shape as SQLite, scoped by the verified user."""
 
@@ -37,28 +41,15 @@ class SupabaseHistoryStore:
             "artifact_path": str(artifact_path),
             "metrics": metrics,
         }
-        response = requests.post(self.endpoint, headers={**self.headers, "Prefer": "return=minimal"}, json=payload, timeout=10)
-        response.raise_for_status()
+        self._request("post", headers={**self.headers, "Prefer": "return=minimal"}, json=payload)
         return run_id
 
     def list_recent(self, limit: int = 20) -> list[dict[str, Any]]:
-        response = requests.get(
-            self.endpoint,
-            headers=self.headers,
-            params={"select": "id,question,status,report_path,artifact_path,metrics,created_at", "user_id": f"eq.{self.user_id}", "order": "created_at.desc", "limit": limit},
-            timeout=10,
-        )
-        response.raise_for_status()
+        response = self._request("get", headers=self.headers, params={"select": "id,question,status,report_path,artifact_path,metrics,created_at", "user_id": f"eq.{self.user_id}", "order": "created_at.desc", "limit": limit})
         return [self._normalize(item) for item in response.json()]
 
     def get(self, run_id: str) -> dict[str, Any] | None:
-        response = requests.get(
-            self.endpoint,
-            headers=self.headers,
-            params={"select": "*", "id": f"eq.{run_id}", "user_id": f"eq.{self.user_id}", "limit": 1},
-            timeout=10,
-        )
-        response.raise_for_status()
+        response = self._request("get", headers=self.headers, params={"select": "*", "id": f"eq.{run_id}", "user_id": f"eq.{self.user_id}", "limit": 1})
         rows = response.json()
         return self._normalize(rows[0], include_content=True) if rows else None
 
@@ -77,3 +68,11 @@ class SupabaseHistoryStore:
             normalized["report_markdown"] = item.get("report_markdown") or ""
             normalized["artifact"] = item.get("artifact") or {}
         return normalized
+
+    def _request(self, method: str, **kwargs: Any) -> requests.Response:
+        try:
+            response = getattr(requests, method)(self.endpoint, timeout=10, **kwargs)
+            response.raise_for_status()
+            return response
+        except requests.RequestException as exc:
+            raise SupabaseHistoryError("Supabase history is temporarily unavailable") from exc

@@ -28,7 +28,10 @@ from backend.services.research_pipeline import ResearchPipeline
 from backend.services.search_cache import CachedSearchClient
 from backend.services.search_client import TavilySearchClient
 from backend.services.source_processing import SourceProcessor
-from backend.services.supabase_history_store import SupabaseHistoryStore
+from backend.services.supabase_history_store import (
+    SupabaseHistoryError,
+    SupabaseHistoryStore,
+)
 from evaluation.metrics import aggregate_metrics, evaluate_artifact
 from src.config import get_settings
 
@@ -66,6 +69,10 @@ def get_diagnostics() -> dict[str, Any]:
         "configuration": {"model": settings.openai_model, "max_search_queries": settings.max_search_queries, "max_sources": settings.max_sources, "max_page_chars": settings.max_page_chars, "llm_base_url": settings.llm_base_url},
         "storage": {"reports_directory": str(reports_path), "ready": reports_ready},
         "authentication": {"supabase_enabled": getattr(settings, "supabase_auth_enabled", False)},
+        "supabase_history": {
+            "configured": bool(getattr(settings, "supabase_url", None) and getattr(settings, "supabase_publishable_key", None)),
+            "mode": "authenticated-users" if getattr(settings, "supabase_auth_enabled", False) else "local-sqlite",
+        },
     }
 
 
@@ -202,13 +209,19 @@ def get_research_history(limit: int = 20, request: Request = None, _user: Authen
     """Return recent local research runs for reopening and auditing."""
     if limit < 1 or limit > 100:
         raise HTTPException(status_code=422, detail="History limit must be between 1 and 100")
-    return [ResearchHistoryItem(**item) for item in get_history_store(request, _user).list_recent(limit)]
+    try:
+        return [ResearchHistoryItem(**item) for item in get_history_store(request, _user).list_recent(limit)]
+    except SupabaseHistoryError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @app.get("/api/history/{run_id}")
 def get_saved_research_run(run_id: str, request: Request = None, _user: AuthenticatedUser | None = auth_dependency) -> dict:
     """Return a saved report and its structured artifact."""
-    item = get_history_store(request, _user).get(run_id)
+    try:
+        item = get_history_store(request, _user).get(run_id)
+    except SupabaseHistoryError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     if item is None:
         raise HTTPException(status_code=404, detail="Research run was not found")
     return item
