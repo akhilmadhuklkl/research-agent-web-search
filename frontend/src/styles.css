@@ -219,3 +219,19 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .recovery-card h1 { margin: 0.6rem 0; color: #f5f7ff; font-size: clamp(1.5rem, 4vw, 2.2rem); }
 .recovery-card p { color: #aeb5d2; line-height: 1.6; }
 @media (max-width: 700px) { .workspace-grid { grid-template-columns: 1fr; } .observability-grid, .quality-grid, .evaluation-averages, .diagnostic-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .evaluation-list li { display: grid; gap: 0.2rem; } .evaluation-list small { white-space: normal; } }
+@media (max-width: 480px) {
+  .shell { padding: 0.7rem; }
+  .topbar { align-items: start; gap: 0.7rem; }
+  .topbar-actions { align-items: end; flex-direction: column; }
+  .auth-form { max-width: 10rem; flex-wrap: wrap; justify-content: end; }
+  .auth-form input { width: 7.5rem; }
+  .hero { padding: 1.35rem; border-radius: 22px; }
+  h1 { font-size: clamp(2.6rem, 16vw, 4rem); }
+  .domain-controls, .history-filters, .comparison-grid { grid-template-columns: 1fr; }
+  .form-meta { align-items: start; flex-direction: column; gap: 0.35rem; }
+  .download-actions { justify-content: start; }
+  .download-button { flex: 1 1 auto; }
+  .observability-grid, .quality-grid, .evaluation-averages, .diagnostic-list { grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+  .card-heading { align-items: start; flex-wrap: wrap; }
+  .profile-menu { position: fixed; top: 4.1rem; right: 0.7rem; left: 0.7rem; min-width: 0; }
+}
