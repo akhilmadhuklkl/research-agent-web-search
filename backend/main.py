@@ -5,7 +5,7 @@ import os
 import time
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
@@ -28,6 +28,7 @@ from backend.services.research_pipeline import ResearchPipeline
 from backend.services.search_cache import CachedSearchClient
 from backend.services.search_client import TavilySearchClient
 from backend.services.source_processing import SourceProcessor
+from backend.services.supabase_history_store import SupabaseHistoryStore
 from evaluation.metrics import aggregate_metrics, evaluate_artifact
 from src.config import get_settings
 
@@ -84,19 +85,32 @@ def build_pipeline() -> ResearchPipeline:
     )
 
 
+def get_history_store(request: Request | None, user: AuthenticatedUser | None) -> ResearchHistoryStore | SupabaseHistoryStore:
+    """Choose hosted history only for an authenticated Supabase request."""
+    settings = get_settings()
+    if user and settings.supabase_url and settings.supabase_publishable_key:
+        authorization = request.headers.get("authorization", "") if request else ""
+        token = authorization.removeprefix("Bearer ").strip()
+        return SupabaseHistoryStore(settings.supabase_url, settings.supabase_publishable_key, token, user.id)
+    return _history_store
+
+
 _async_runs = AsyncRunManager(build_pipeline)
 
 
 @app.post("/api/research", response_model=ResearchRunResponse)
-def create_research_run(request: ResearchRequest, _user: AuthenticatedUser | None = auth_dependency) -> ResearchRunResponse:
+def create_research_run(request: ResearchRequest, http_request: Request = None, _user: AuthenticatedUser | None = auth_dependency) -> ResearchRunResponse:
     """Run research synchronously and return its cited report."""
     try:
+        history_store = get_history_store(http_request, _user)
+        pipeline = build_pipeline()
+        pipeline.history_store = history_store
         if request.excluded_domains or request.preferred_domains:
-            result = build_pipeline().run(
+            result = pipeline.run(
                 request.question.strip(), set(request.excluded_domains), set(request.preferred_domains)
             )
         else:
-            result = build_pipeline().run(request.question.strip())
+            result = pipeline.run(request.question.strip())
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
@@ -176,17 +190,17 @@ def stream_async_research_events(run_id: str, _user: AuthenticatedUser | None = 
 
 
 @app.get("/api/history", response_model=list[ResearchHistoryItem])
-def get_research_history(limit: int = 20, _user: AuthenticatedUser | None = auth_dependency) -> list[ResearchHistoryItem]:
+def get_research_history(limit: int = 20, request: Request = None, _user: AuthenticatedUser | None = auth_dependency) -> list[ResearchHistoryItem]:
     """Return recent local research runs for reopening and auditing."""
     if limit < 1 or limit > 100:
         raise HTTPException(status_code=422, detail="History limit must be between 1 and 100")
-    return [ResearchHistoryItem(**item) for item in _history_store.list_recent(limit)]
+    return [ResearchHistoryItem(**item) for item in get_history_store(request, _user).list_recent(limit)]
 
 
 @app.get("/api/history/{run_id}")
-def get_saved_research_run(run_id: str, _user: AuthenticatedUser | None = auth_dependency) -> dict:
+def get_saved_research_run(run_id: str, request: Request = None, _user: AuthenticatedUser | None = auth_dependency) -> dict:
     """Return a saved report and its structured artifact."""
-    item = _history_store.get(run_id)
+    item = get_history_store(request, _user).get(run_id)
     if item is None:
         raise HTTPException(status_code=404, detail="Research run was not found")
     return item
