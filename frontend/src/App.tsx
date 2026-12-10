@@ -284,6 +284,7 @@ export function App() {
             <div><span>Conflicts</span><strong>{result ? result.conflicts.length : "—"}</strong></div>
             <div><span>Issues</span><strong>{result ? result.source_failures.length + result.evidence_failures.length : "—"}</strong></div>
           </div>
+            {result && <div className="audit-timeline"><span className="eyebrow">Audit timeline</span><ol>{result.stages.map((stage, index) => <li key={`${stage}-${index}`}><span className="timeline-marker">✓</span><div><strong>{stage}</strong><small>Completed successfully</small></div></li>)}</ol></div>}
         </section>}
         {result?.quality && <section className="quality-card" aria-labelledby="quality-title">
           <div className="card-heading"><div><span className="eyebrow">Evidence review</span><h2 id="quality-title">Report quality</h2></div><span className={`trust-badge trust-${result.quality.trust}`}>{result.quality.trust === "high" ? "Ready to use" : result.quality.trust === "review" ? "Review first" : "Low confidence"}</span></div>

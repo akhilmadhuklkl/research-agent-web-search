@@ -93,6 +93,7 @@ describe("Research Agent UI", () => {
     await waitFor(() => expect(screen.getByText("A supported finding")).toBeInTheDocument());
     expect(screen.getByText("A supported finding")).toBeInTheDocument();
     expect(screen.getByText("Supporting evidence")).toBeInTheDocument();
+    expect(screen.getByText("Audit timeline")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download audit .json" })).toBeInTheDocument();
   });
 });

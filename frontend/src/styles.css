@@ -90,6 +90,12 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .observability-grid div { display: grid; gap: 0.2rem; }
 .observability-grid span { color: #7f87a7; font-size: 0.7rem; }
 .observability-grid strong { color: #dce1ff; font-size: 0.85rem; overflow-wrap: anywhere; }
+.audit-timeline { margin-top: 1rem; border-top: 1px solid #ffffff18; padding-top: 0.9rem; }
+.audit-timeline ol { display: grid; gap: 0.55rem; margin: 0.7rem 0 0; padding: 0; list-style: none; }
+.audit-timeline li { display: flex; align-items: center; gap: 0.55rem; color: #c9d0ff; font-size: 0.78rem; }
+.timeline-marker { display: grid; width: 1.3rem; height: 1.3rem; place-items: center; border-radius: 50%; background: #203f3a; color: #9de0c6; font-size: 0.7rem; }
+.audit-timeline li div { display: grid; gap: 0.1rem; }
+.audit-timeline small { color: #7f87a7; font-size: 0.68rem; }
 .quality-card { margin-top: 1rem; border: 1px solid #ffffff18; border-radius: 18px; padding: 1rem; background: #111426aa; }
 .quality-card h2 { margin: 0.35rem 0 0; font-size: 1.05rem; }
 .trust-badge { border-radius: 999px; padding: 0.35rem 0.55rem; font-size: 0.72rem; }
