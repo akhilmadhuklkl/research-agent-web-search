@@ -5,15 +5,17 @@ export function AuthPanel() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setUserEmail(data.session?.user.email ?? null));
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserEmail(session?.user.email ?? null));
-    const onExpired = () => { setUserEmail(null); setMessage("Your session expired. Please sign in again."); };
+    const updateSession = (session: { user?: { email?: string; id?: string } } | null) => { setUserEmail(session?.user?.email ?? null); setUserId(session?.user?.id ?? null); };
+    supabase.auth.getSession().then(({ data }) => updateSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => updateSession(session));
+    const onExpired = () => { setUserEmail(null); setUserId(null); setMessage("Your session expired. Please sign in again."); };
     window.addEventListener("research-auth-expired", onExpired);
     return () => { data.subscription.unsubscribe(); window.removeEventListener("research-auth-expired", onExpired); };
   }, []);
@@ -41,7 +43,18 @@ export function AuthPanel() {
     setMessage(error ? error.message : "Signed out");
   }
 
-  if (userEmail) return <div className="auth-status" aria-live="polite"><span title={userEmail}>Signed in as {userEmail}</span><button type="button" onClick={signOut} disabled={busy}>Sign out</button></div>;
+  if (userEmail) {
+    const initials = userEmail.slice(0, 1).toUpperCase();
+    return <details className="profile-panel">
+      <summary><span className="profile-avatar" aria-hidden="true">{initials}</span><span>Account</span></summary>
+      <div className="profile-menu" aria-live="polite">
+        <strong>{userEmail}</strong>
+        <small>Authenticated session</small>
+        {userId && <code title="Supabase user ID">{userId.slice(0, 12)}…</code>}
+        <button type="button" onClick={signOut} disabled={busy}>{busy ? "Signing out…" : "Sign out"}</button>
+      </div>
+    </details>;
+  }
   const title = mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Reset password";
   return <form className="auth-form" onSubmit={submit} aria-label={title}>
     <label className="sr-only" htmlFor="auth-email">Email</label>

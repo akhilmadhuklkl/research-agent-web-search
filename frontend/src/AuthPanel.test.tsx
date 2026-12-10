@@ -45,4 +45,15 @@ describe("AuthPanel", () => {
     window.dispatchEvent(new CustomEvent("research-auth-expired"));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("session expired"));
   });
+
+  it("shows the authenticated profile panel and supports sign out", async () => {
+    auth.getSession.mockResolvedValue({ data: { session: { user: { email: "user@example.com", id: "user-123456789" } } } });
+    const user = userEvent.setup();
+    render(<AuthPanel />);
+    expect(await screen.findByText("Account")).toBeInTheDocument();
+    await user.click(screen.getByText("Account"));
+    expect(screen.getByText("user@example.com")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(auth.signOut).toHaveBeenCalled();
+  });
 });
