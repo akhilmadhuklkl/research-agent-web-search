@@ -108,6 +108,8 @@ Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the final local verificatio
 
 Frontend coverage is enforced in Vitest and CI with minimum thresholds of 70% lines, 65% statements, 60% functions, and 65% branches.
 
+See [CHANGELOG.md](CHANGELOG.md) for project milestones. GitHub release notes are generated only for intentionally pushed `v*` tags; deployment remains deferred.
+
 Supabase preparation is documented in [SUPABASE_SETUP.md](SUPABASE_SETUP.md); local SQLite remains the default until authentication is explicitly enabled.
 
 Backend smoke tests also exercise the asynchronous lifecycle through all pipeline stages, saved-result metadata, and provider-failure reporting without external API calls.
