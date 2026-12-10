@@ -9,6 +9,8 @@ export function AuthPanel() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
+  const [settingsMode, setSettingsMode] = useState<"email" | "password" | null>(null);
+  const [settingsValue, setSettingsValue] = useState("");
 
   useEffect(() => {
     if (!supabase) return;
@@ -43,6 +45,17 @@ export function AuthPanel() {
     setMessage(error ? error.message : "Signed out");
   }
 
+  async function updateAccount(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    const result = settingsMode === "email"
+      ? await supabase!.auth.updateUser({ email: settingsValue.trim() })
+      : await supabase!.auth.updateUser({ password: settingsValue });
+    setBusy(false);
+    setMessage(result.error ? result.error.message : settingsMode === "email" ? "Confirmation email sent" : "Password updated");
+    if (!result.error) { setSettingsMode(null); setSettingsValue(""); }
+  }
+
   if (userEmail) {
     const initials = userEmail.slice(0, 1).toUpperCase();
     return <details className="profile-panel">
@@ -51,6 +64,12 @@ export function AuthPanel() {
         <strong>{userEmail}</strong>
         <small>Authenticated session</small>
         {userId && <code title="Supabase user ID">{userId.slice(0, 12)}…</code>}
+        <div className="profile-actions"><button type="button" onClick={() => { setSettingsMode("email"); setSettingsValue(""); }}>Change email</button><button type="button" onClick={() => { setSettingsMode("password"); setSettingsValue(""); }}>Change password</button></div>
+        {settingsMode && <form className="profile-settings" onSubmit={updateAccount}>
+          <label htmlFor="account-setting">{settingsMode === "email" ? "New email" : "New password"}</label>
+          <input id="account-setting" type={settingsMode === "email" ? "email" : "password"} autoComplete={settingsMode === "email" ? "email" : "new-password"} minLength={settingsMode === "password" ? 6 : undefined} value={settingsValue} onChange={(event) => setSettingsValue(event.target.value)} required />
+          <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save change"}</button>
+        </form>}
         <button type="button" onClick={signOut} disabled={busy}>{busy ? "Signing out…" : "Sign out"}</button>
       </div>
     </details>;

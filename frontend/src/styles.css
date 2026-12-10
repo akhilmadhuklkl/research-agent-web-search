@@ -39,6 +39,11 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
 .profile-menu small { color: #9de0c6; }
 .profile-menu code { color: #8189ac; font-size: 0.66rem; }
 .profile-menu button { border: 1px solid #ffffff24; border-radius: 999px; padding: 0.4rem 0.65rem; background: #252c59; color: #d9deff; cursor: pointer; font-size: 0.72rem; }
+.profile-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.profile-actions button { padding: 0.3rem 0.45rem; color: #aeb8f5; font-size: 0.66rem; }
+.profile-settings { display: grid; gap: 0.3rem; border-top: 1px solid #ffffff18; padding-top: 0.45rem; }
+.profile-settings label { color: #9da6c9; font-size: 0.68rem; }
+.profile-settings input { border: 1px solid #ffffff1c; border-radius: 8px; padding: 0.4rem; background: #0e1120; color: #dce1ff; font-size: 0.72rem; }
 .auth-message { color: #f0c98b; font-size: 0.7rem; }
 .footer-note { padding: 1.1rem 0.4rem 0.5rem; color: #697293; font-size: 0.75rem; text-align: center; }
 

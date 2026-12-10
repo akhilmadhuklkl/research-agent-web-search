@@ -9,6 +9,7 @@ const auth = vi.hoisted(() => ({
   signUp: vi.fn().mockResolvedValue({ error: null }),
   resetPasswordForEmail: vi.fn().mockResolvedValue({ error: null }),
   signOut: vi.fn().mockResolvedValue({ error: null }),
+  updateUser: vi.fn().mockResolvedValue({ error: null }),
 }));
 
 vi.mock("./supabase", () => ({ supabaseConfigured: true, supabase: { auth } }));
@@ -55,5 +56,20 @@ describe("AuthPanel", () => {
     expect(screen.getByText("user@example.com")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalled();
+  });
+
+  it("updates the authenticated email and password", async () => {
+    auth.getSession.mockResolvedValue({ data: { session: { user: { email: "user@example.com", id: "user-123456789" } } } });
+    const user = userEvent.setup();
+    render(<AuthPanel />);
+    await user.click(await screen.findByText("Account"));
+    await user.click(screen.getByRole("button", { name: "Change email" }));
+    await user.type(screen.getByLabelText("New email"), "updated@example.com");
+    await user.click(screen.getByRole("button", { name: "Save change" }));
+    expect(auth.updateUser).toHaveBeenCalledWith({ email: "updated@example.com" });
+    await user.click(screen.getByRole("button", { name: "Change password" }));
+    await user.type(screen.getByLabelText("New password"), "new-password");
+    await user.click(screen.getByRole("button", { name: "Save change" }));
+    expect(auth.updateUser).toHaveBeenCalledWith({ password: "new-password" });
   });
 });
