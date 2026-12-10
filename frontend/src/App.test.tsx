@@ -33,6 +33,26 @@ describe("Research Agent UI", () => {
     expect(screen.getByLabelText("What do you want to research?")).toHaveFocus();
   });
 
+  it("submits the research form with Ctrl+Enter", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.createAsyncResearchRun).mockResolvedValue({ run_id: "keyboard-run", status: "queued" });
+    vi.mocked(api.streamAsyncResearch).mockReturnValue({ close: vi.fn() });
+    render(<App />);
+    const question = screen.getByLabelText("What do you want to research?");
+    await user.type(question, "How do keyboard shortcuts help research?");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await waitFor(() => expect(api.createAsyncResearchRun).toHaveBeenCalledWith("How do keyboard shortcuts help research?", [], []));
+  });
+
+  it("returns focus to the research editor with Escape", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const question = screen.getByLabelText("What do you want to research?");
+    await user.click(screen.getByLabelText("Preferred domains"));
+    await user.keyboard("{Escape}");
+    expect(question).toHaveFocus();
+  });
+
   it("filters saved research history by question", async () => {
     const user = userEvent.setup();
     render(<App />);
