@@ -33,6 +33,9 @@ class Settings:
     max_page_chars: int
     reports_dir: Path
     llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    supabase_url: str | None = None
+    supabase_publishable_key: str | None = None
+    supabase_auth_enabled: bool = False
 
     @property
     def reports_path(self) -> Path:
@@ -66,4 +69,7 @@ def get_settings() -> Settings:
         llm_base_url=os.getenv(
             "LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
         ).strip(),
+        supabase_url=os.getenv("SUPABASE_URL") or None,
+        supabase_publishable_key=os.getenv("SUPABASE_PUBLISHABLE_KEY") or None,
+        supabase_auth_enabled=os.getenv("SUPABASE_AUTH_ENABLED", "false").strip().lower() in {"1", "true", "yes"},
     )

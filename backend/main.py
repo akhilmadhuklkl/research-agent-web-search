@@ -5,10 +5,11 @@ import os
 import time
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
+from backend.auth import AuthenticatedUser, require_user
 from backend.schemas import (
     FollowUpRequest,
     ResearchHistoryItem,
@@ -30,6 +31,8 @@ from backend.services.source_processing import SourceProcessor
 from evaluation.metrics import aggregate_metrics, evaluate_artifact
 from src.config import get_settings
 
+auth_dependency = Depends(require_user)
+
 app = FastAPI(
     title="Research Agent API",
     version="0.1.0",
@@ -40,7 +43,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://localhost:5174"],
     allow_methods=["GET", "POST", "DELETE"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -61,6 +64,7 @@ def get_diagnostics() -> dict[str, Any]:
         "providers": {"gemini": {"configured": bool(settings.openai_api_key)}, "tavily": {"configured": bool(settings.tavily_api_key)}},
         "configuration": {"model": settings.openai_model, "max_search_queries": settings.max_search_queries, "max_sources": settings.max_sources, "max_page_chars": settings.max_page_chars, "llm_base_url": settings.llm_base_url},
         "storage": {"reports_directory": str(reports_path), "ready": reports_ready},
+        "authentication": {"supabase_enabled": getattr(settings, "supabase_auth_enabled", False)},
     }
 
 
@@ -84,7 +88,7 @@ _async_runs = AsyncRunManager(build_pipeline)
 
 
 @app.post("/api/research", response_model=ResearchRunResponse)
-def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
+def create_research_run(request: ResearchRequest, _user: AuthenticatedUser | None = auth_dependency) -> ResearchRunResponse:
     """Run research synchronously and return its cited report."""
     try:
         if request.excluded_domains or request.preferred_domains:
@@ -117,7 +121,7 @@ def create_research_run(request: ResearchRequest) -> ResearchRunResponse:
 
 
 @app.post("/api/research/async")
-def create_async_research_run(request: ResearchRequest) -> dict[str, str]:
+def create_async_research_run(request: ResearchRequest, _user: AuthenticatedUser | None = auth_dependency) -> dict[str, str]:
     """Queue a local background research run and return its polling ID."""
     run_id = _async_runs.submit(
         request.question.strip(), set(request.excluded_domains), set(request.preferred_domains)
@@ -126,7 +130,7 @@ def create_async_research_run(request: ResearchRequest) -> dict[str, str]:
 
 
 @app.get("/api/research/async/{run_id}")
-def get_async_research_run(run_id: str) -> dict[str, Any]:
+def get_async_research_run(run_id: str, _user: AuthenticatedUser | None = auth_dependency) -> dict[str, Any]:
     """Return the current state of a background research run."""
     run = _async_runs.get(run_id)
     if run is None:
@@ -142,7 +146,7 @@ def get_async_research_run(run_id: str) -> dict[str, Any]:
 
 
 @app.delete("/api/research/async/{run_id}")
-def cancel_async_research_run(run_id: str) -> dict[str, str]:
+def cancel_async_research_run(run_id: str, _user: AuthenticatedUser | None = auth_dependency) -> dict[str, str]:
     """Request cancellation of a queued or running background research run."""
     if not _async_runs.cancel(run_id):
         if _async_runs.get(run_id) is None:
@@ -152,7 +156,7 @@ def cancel_async_research_run(run_id: str) -> dict[str, str]:
 
 
 @app.get("/api/research/async/{run_id}/events")
-def stream_async_research_events(run_id: str) -> StreamingResponse:
+def stream_async_research_events(run_id: str, _user: AuthenticatedUser | None = auth_dependency) -> StreamingResponse:
     """Stream background run state as Server-Sent Events."""
     if _async_runs.get(run_id) is None:
         raise HTTPException(status_code=404, detail="Async research run was not found")
@@ -172,7 +176,7 @@ def stream_async_research_events(run_id: str) -> StreamingResponse:
 
 
 @app.get("/api/history", response_model=list[ResearchHistoryItem])
-def get_research_history(limit: int = 20) -> list[ResearchHistoryItem]:
+def get_research_history(limit: int = 20, _user: AuthenticatedUser | None = auth_dependency) -> list[ResearchHistoryItem]:
     """Return recent local research runs for reopening and auditing."""
     if limit < 1 or limit > 100:
         raise HTTPException(status_code=422, detail="History limit must be between 1 and 100")
@@ -180,7 +184,7 @@ def get_research_history(limit: int = 20) -> list[ResearchHistoryItem]:
 
 
 @app.get("/api/history/{run_id}")
-def get_saved_research_run(run_id: str) -> dict:
+def get_saved_research_run(run_id: str, _user: AuthenticatedUser | None = auth_dependency) -> dict:
     """Return a saved report and its structured artifact."""
     item = _history_store.get(run_id)
     if item is None:
@@ -189,7 +193,7 @@ def get_saved_research_run(run_id: str) -> dict:
 
 
 @app.get("/api/evaluation/summary")
-def get_evaluation_summary(limit: int = 20) -> dict[str, Any]:
+def get_evaluation_summary(limit: int = 20, _user: AuthenticatedUser | None = auth_dependency) -> dict[str, Any]:
     """Evaluate recent saved artifacts for cross-run quality comparison."""
     if limit < 1 or limit > 100:
         raise HTTPException(status_code=422, detail="Evaluation limit must be between 1 and 100")
@@ -204,7 +208,7 @@ def get_evaluation_summary(limit: int = 20) -> dict[str, Any]:
 
 
 @app.post("/api/research/follow-up", response_model=ResearchRunResponse)
-def create_follow_up(request: FollowUpRequest) -> ResearchRunResponse:
+def create_follow_up(request: FollowUpRequest, _user: AuthenticatedUser | None = auth_dependency) -> ResearchRunResponse:
     """Run a new cited report using a saved question as context."""
     saved = _history_store.get(request.run_id)
     if saved is None:

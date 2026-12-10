@@ -15,7 +15,7 @@ def test_http_health_and_diagnostics() -> None:
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
     assert diagnostics.status_code == 200
-    assert set(diagnostics.json()) == {"backend", "providers", "configuration", "storage"}
+    assert set(diagnostics.json()) == {"backend", "providers", "configuration", "storage", "authentication"}
 
 
 def test_openapi_documents_core_routes() -> None:
