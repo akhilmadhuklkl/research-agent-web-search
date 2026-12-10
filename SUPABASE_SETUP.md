@@ -22,3 +22,5 @@ The applied schema is recorded in [supabase/migrations/20261210125115_research_r
 ## Current behavior
 
 The application still uses local SQLite history by default. The Supabase table is additive preparation; authentication and repository switching will be implemented behind an explicit feature flag in the next integration task.
+
+The frontend now includes an opt-in public Supabase client foundation. It only reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; when either value is missing, no Supabase client is created and the existing local mode remains active. Backend token verification and Supabase-backed history are intentionally separate follow-up work.
