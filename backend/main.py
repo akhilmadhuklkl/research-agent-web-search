@@ -47,6 +47,7 @@ app = FastAPI(
     description="A local, evidence-first research pipeline that returns source-linked reports and auditable run artifacts.",
     contact={"name": "Research Agent Project"},
 )
+REPORT_VERSION = "0.1.0"
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_allowed_origins,
@@ -84,6 +85,7 @@ def get_diagnostics() -> dict[str, Any]:
     reports_path = settings.reports_path
     reports_ready = reports_path.exists() and reports_path.is_dir() and os.access(reports_path, os.W_OK)
     return {
+        "version": REPORT_VERSION,
         "backend": {"status": "ok"},
         "providers": {"gemini": {"configured": bool(settings.openai_api_key)}, "tavily": {"configured": bool(settings.tavily_api_key)}},
         "configuration": {"model": settings.openai_model, "max_search_queries": settings.max_search_queries, "max_sources": settings.max_sources, "max_page_chars": settings.max_page_chars, "llm_base_url": settings.llm_base_url},

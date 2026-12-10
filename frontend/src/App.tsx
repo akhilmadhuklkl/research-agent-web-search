@@ -71,6 +71,7 @@ export function App() {
   const [liveProgress, setLiveProgress] = useState<AsyncResearchState | null>(null);
   const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
   const [historySearch, setHistorySearch] = useState("");
+  const [historyStatus, setHistoryStatus] = useState("all");
   const [evaluation, setEvaluation] = useState<EvaluationSummary | null>(null);
   const [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null);
   const [followUp, setFollowUp] = useState("");
@@ -83,7 +84,7 @@ export function App() {
   const summaryMetrics = result?.metrics ?? liveProgress?.metrics ?? {};
   const summaryStatus = requestState === "submitting" ? "Running" : requestState === "completed" ? "Completed" : requestState === "cancelled" ? "Cancelled" : requestState === "error" ? "Needs attention" : "Ready";
   const completedWorkflowSteps = result ? workflowSteps.length : workflowStageGroups.filter((group) => group.every((stage) => liveProgress?.stages.includes(stage))).length;
-  const filteredHistory = history.filter((item) => item.question.toLowerCase().includes(historySearch.trim().toLowerCase()));
+  const filteredHistory = history.filter((item) => item.question.toLowerCase().includes(historySearch.trim().toLowerCase()) && (historyStatus === "all" || item.status === historyStatus));
 
   useEffect(() => {
     const markOnline = () => setOnline(true);
@@ -297,8 +298,8 @@ export function App() {
         {result && <form className="follow-up-form" onSubmit={handleFollowUp}><label htmlFor="follow-up-question">Ask a follow-up</label><div><input id="follow-up-question" value={followUp} onChange={(event) => setFollowUp(event.target.value)} placeholder="What should we investigate next?" /><button type="submit" disabled={followUp.trim().length < MIN_QUESTION_LENGTH || requestState === "submitting"}>Research</button></div></form>}
         {history.length > 0 && <section className="history-card" aria-labelledby="history-title">
           <div className="card-heading"><div><span className="eyebrow">Local archive</span><h2 id="history-title">Recent research</h2></div><span className="card-badge">{filteredHistory.length}/{history.length} runs</span></div>
-          <input className="history-search" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} placeholder="Search saved questions" aria-label="Search saved questions" />
-          {filteredHistory.length > 0 ? <ul className="history-list">{filteredHistory.slice(0, 10).map((item) => <li key={item.run_id}><button type="button" onClick={() => openHistory(item.run_id)}>{item.question}</button><small>{item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul> : <p className="history-empty">No saved questions match “{historySearch}”.</p>}
+          <div className="history-filters"><input className="history-search" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} placeholder="Search saved questions" aria-label="Search saved questions" /><select value={historyStatus} onChange={(event) => setHistoryStatus(event.target.value)} aria-label="Filter history by status"><option value="all">All statuses</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></div>
+          {filteredHistory.length > 0 ? <ul className="history-list">{filteredHistory.slice(0, 10).map((item) => <li key={item.run_id}><button type="button" onClick={() => openHistory(item.run_id)}>{item.question}</button><small>{item.status} · {item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul> : <p className="history-empty">No saved questions match “{historySearch}”.</p>}
         </section>}
         {evaluation && evaluation.total_runs > 0 && <section className="evaluation-card" aria-labelledby="evaluation-title">
           <div className="card-heading"><div><span className="eyebrow">Quality over time</span><h2 id="evaluation-title">Evaluation dashboard</h2></div><span className="card-badge">{evaluation.total_runs} runs</span></div>
@@ -313,7 +314,7 @@ export function App() {
         </section>}
         {diagnostics && <section className="diagnostics-card" aria-labelledby="diagnostics-title">
           <div className="card-heading"><div><span className="eyebrow">Local setup</span><h2 id="diagnostics-title">System diagnostics</h2></div><span className={`run-status ${diagnostics.storage.ready && diagnostics.providers.gemini.configured && diagnostics.providers.tavily.configured ? "status-completed" : "status-error"}`}>{diagnostics.storage.ready && diagnostics.providers.gemini.configured && diagnostics.providers.tavily.configured ? "Ready" : "Needs setup"}</span></div>
-          <div className="diagnostic-list"><span>Backend <strong>{diagnostics.backend.status}</strong></span><span>Gemini key <strong>{diagnostics.providers.gemini.configured ? "configured" : "missing"}</strong></span><span>Tavily key <strong>{diagnostics.providers.tavily.configured ? "configured" : "missing"}</strong></span><span>Model <strong>{diagnostics.configuration.model}</strong></span><span>Limits <strong>{diagnostics.configuration.max_search_queries} queries · {diagnostics.configuration.max_sources} sources</strong></span><span>Reports folder <strong>{diagnostics.storage.ready ? "writable" : "not ready"}</strong></span><span>Auth <strong>{diagnostics.authentication?.supabase_enabled ? "Supabase enabled" : "local mode"}</strong></span><span>History <strong>{diagnostics.supabase_history?.mode ?? "local-sqlite"}</strong></span></div>
+          <div className="diagnostic-list"><span>Version <strong>{diagnostics.version ?? "local"}</strong></span><span>Backend <strong>{diagnostics.backend.status}</strong></span><span>Gemini key <strong>{diagnostics.providers.gemini.configured ? "configured" : "missing"}</strong></span><span>Tavily key <strong>{diagnostics.providers.tavily.configured ? "configured" : "missing"}</strong></span><span>Model <strong>{diagnostics.configuration.model}</strong></span><span>Limits <strong>{diagnostics.configuration.max_search_queries} queries · {diagnostics.configuration.max_sources} sources</strong></span><span>Reports folder <strong>{diagnostics.storage.ready ? "writable" : "not ready"}</strong></span><span>Auth <strong>{diagnostics.authentication?.supabase_enabled ? "Supabase enabled" : "local mode"}</strong></span><span>History <strong>{diagnostics.supabase_history?.mode ?? "local-sqlite"}</strong></span></div>
           {(!diagnostics.providers.gemini.configured || !diagnostics.providers.tavily.configured) && <p className="diagnostic-help">Add the missing provider key to your local <code>.env</code> file, then restart the backend.</p>}
         </section>}
         <section className="progress-card" aria-labelledby="progress-title">

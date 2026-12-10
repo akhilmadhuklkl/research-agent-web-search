@@ -19,7 +19,7 @@ def test_http_health_and_diagnostics() -> None:
     assert health.headers["X-Frame-Options"] == "DENY"
     assert health.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
     assert diagnostics.status_code == 200
-    assert set(diagnostics.json()) == {"backend", "providers", "configuration", "storage", "authentication", "supabase_history"}
+    assert set(diagnostics.json()) == {"version", "backend", "providers", "configuration", "storage", "authentication", "supabase_history"}
 
 
 def test_http_request_id_can_be_provided_by_client() -> None:
