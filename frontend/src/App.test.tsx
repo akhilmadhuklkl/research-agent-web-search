@@ -92,6 +92,7 @@ describe("Research Agent UI", () => {
     await user.click(screen.getByRole("button", { name: /start research/i }));
     await waitFor(() => expect(screen.getByText("A supported finding")).toBeInTheDocument());
     expect(screen.getByText("A supported finding")).toBeInTheDocument();
+    expect(screen.getByText("Supporting evidence")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download audit .json" })).toBeInTheDocument();
   });
 });

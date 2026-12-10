@@ -85,6 +85,7 @@ export function App() {
   const summaryStatus = requestState === "submitting" ? "Running" : requestState === "completed" ? "Completed" : requestState === "cancelled" ? "Cancelled" : requestState === "error" ? "Needs attention" : "Ready";
   const completedWorkflowSteps = result ? workflowSteps.length : workflowStageGroups.filter((group) => group.every((stage) => liveProgress?.stages.includes(stage))).length;
   const filteredHistory = history.filter((item) => item.question.toLowerCase().includes(historySearch.trim().toLowerCase()) && (historyStatus === "all" || item.status === historyStatus));
+  const evidenceRecords = result?.audit_artifact?.evidence ?? [];
 
   useEffect(() => {
     const markOnline = () => setOnline(true);
@@ -362,6 +363,7 @@ export function App() {
             </div>
             {result ? <>
               <ol className="source-list">{result.source_urls.map((url, index) => <li key={url}><span>{index + 1}</span><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ol>
+              {evidenceRecords.length > 0 && <div className="evidence-panel"><div className="card-heading"><h3>Supporting evidence</h3><span className="card-badge">{evidenceRecords.length} records</span></div><ul className="evidence-list">{evidenceRecords.slice(0, 8).map((item: { claim?: string; supporting_text?: string; source_url?: string }, index: number) => <li key={`${item.source_url ?? "evidence"}-${index}`}><strong>{item.claim ?? `Evidence ${index + 1}`}</strong><p>{item.supporting_text ?? "No excerpt recorded."}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">Open source</a>}</li>)}</ul></div>}
               {result.conflicts.length > 0 && <div className="warning-panel" role="note"><strong>{result.conflicts.length} disagreement{result.conflicts.length === 1 ? "" : "s"} detected</strong>{result.conflicts.map((conflict, index) => <p key={index}>{conflict.topic}: {conflict.position_a} vs. {conflict.position_b}</p>)}</div>}
               {(result.source_failures.length + result.evidence_failures.length) > 0 && <div className="inline-message info-message" role="note">{result.source_failures.length + result.evidence_failures.length} source or evidence issue{result.source_failures.length + result.evidence_failures.length === 1 ? "" : "s"} recorded. Review the report carefully.</div>}
             </> : <div className="source-empty"><p>Trusted sources and supporting excerpts will collect here.</p></div>}
