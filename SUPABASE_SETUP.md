@@ -1,0 +1,24 @@
+# Supabase optional integration
+
+Deployment remains deferred. Supabase is prepared as the hosted authentication and research-history backend for a future local-authenticated mode.
+
+The active project is `sourcepilot-ai` in `ap-northeast-1`. The `research_runs` table has been applied and verified with Row Level Security enabled. Authenticated users can only read, create, update, or delete rows where `user_id = auth.uid()`.
+
+## Configure the frontend later
+
+Add these values to `frontend/.env.local` when you are ready to enable the client:
+
+```text
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+```
+
+Never place a Supabase secret/service-role key in the frontend. The publishable key is intended for client use; RLS is the authorization boundary.
+
+## Reproducible schema
+
+The applied schema is recorded in [supabase/migrations/20261210125115_research_runs_with_rls.sql](supabase/migrations/20261210125115_research_runs_with_rls.sql). The hosted project currently has zero research rows.
+
+## Current behavior
+
+The application still uses local SQLite history by default. The Supabase table is additive preparation; authentication and repository switching will be implemented behind an explicit feature flag in the next integration task.

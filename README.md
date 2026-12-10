@@ -106,6 +106,8 @@ The UI also has a global error boundary and a retry action for interrupted resea
 
 Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the final local verification workflow. Deployment remains intentionally deferred.
 
+Supabase preparation is documented in [SUPABASE_SETUP.md](SUPABASE_SETUP.md); local SQLite remains the default until authentication is explicitly enabled.
+
 Backend smoke tests also exercise the asynchronous lifecycle through all pipeline stages, saved-result metadata, and provider-failure reporting without external API calls.
 
 FastAPI HTTP contract tests cover health, diagnostics, validation errors, asynchronous status, cancellation, missing-run handling, and SSE responses.
