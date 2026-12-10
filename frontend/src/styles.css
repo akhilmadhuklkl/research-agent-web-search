@@ -24,6 +24,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
 .brand-mark span { margin-right: 0.45rem; color: #b3bdff; }
 .environment-badge { border: 1px solid #ffffff1c; border-radius: 999px; padding: 0.4rem 0.65rem; color: #9da6c9; font-size: 0.72rem; }
 .topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
+.offline-banner { margin: 0 0 1rem; border: 1px solid #f0c98b55; border-radius: 12px; padding: 0.7rem 0.85rem; background: #5a482955; color: #f0d49a; font-size: 0.78rem; line-height: 1.45; }
 .auth-form, .auth-status { display: flex; align-items: center; gap: 0.35rem; }
 .auth-form input { width: 8rem; border: 1px solid #ffffff1c; border-radius: 999px; padding: 0.4rem 0.6rem; background: #0e1120; color: #dce1ff; font-size: 0.72rem; }
 .auth-form button, .auth-status button { border: 1px solid #ffffff24; border-radius: 999px; padding: 0.4rem 0.65rem; background: #252c59; color: #d9deff; cursor: pointer; font-size: 0.72rem; }

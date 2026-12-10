@@ -62,6 +62,7 @@ function getQuality(artifact: Record<string, any>, conflicts: Array<Record<strin
 }
 
 export function App() {
+  const [online, setOnline] = useState(() => navigator.onLine);
   const [question, setQuestion] = useState("");
   const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
   const [requestState, setRequestState] = useState<"idle" | "submitting" | "completed" | "cancelled" | "error">("idle");
@@ -84,9 +85,14 @@ export function App() {
   const filteredHistory = history.filter((item) => item.question.toLowerCase().includes(historySearch.trim().toLowerCase()));
 
   useEffect(() => {
+    const markOnline = () => setOnline(true);
+    const markOffline = () => setOnline(false);
+    window.addEventListener("online", markOnline);
+    window.addEventListener("offline", markOffline);
     listResearchHistory().then(setHistory).catch(() => setHistory([]));
     getEvaluationSummary().then(setEvaluation).catch(() => setEvaluation(null));
     getDiagnostics().then(setDiagnostics).catch(() => setDiagnostics(null));
+    return () => { window.removeEventListener("online", markOnline); window.removeEventListener("offline", markOffline); };
   }, []);
 
   function downloadReport() {
@@ -199,6 +205,7 @@ export function App() {
           <div className="brand-mark"><span aria-hidden="true">✦</span> Sourcepilot</div>
           <div className="topbar-actions"><span className="environment-badge">Local prototype</span><AuthPanel /></div>
         </header>
+        {!online && <div className="offline-banner" role="alert">You’re offline. Existing results remain available, but new research and account actions will wait until you reconnect.</div>}
         <section className="hero" aria-labelledby="page-title">
         <span className="eyebrow">Research workspace</span>
         <h1 id="page-title">Research Agent</h1>

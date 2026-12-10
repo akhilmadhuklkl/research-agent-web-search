@@ -42,6 +42,12 @@ describe("Research Agent UI", () => {
     expect(screen.queryByText(/secret/i)).not.toBeInTheDocument();
   });
 
+  it("shows a recovery message when the browser goes offline", async () => {
+    render(<App />);
+    window.dispatchEvent(new Event("offline"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("You’re offline");
+  });
+
   it("shows live progress and lets the user cancel a run", async () => {
     const user = userEvent.setup();
     vi.mocked(api.createAsyncResearchRun).mockResolvedValue({ run_id: "async-1", status: "queued" });

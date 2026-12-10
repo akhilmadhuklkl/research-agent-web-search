@@ -29,18 +29,25 @@ export function AuthPanel() {
     setBusy(true);
     setMessage(null);
     const normalizedEmail = email.trim();
-    const result = mode === "signin"
-      ? await supabase!.auth.signInWithPassword({ email: normalizedEmail, password })
-      : mode === "signup"
-        ? await supabase!.auth.signUp({ email: normalizedEmail, password })
-        : await supabase!.auth.resetPasswordForEmail(normalizedEmail);
+    let result;
+    try {
+      result = mode === "signin"
+        ? await supabase!.auth.signInWithPassword({ email: normalizedEmail, password })
+        : mode === "signup"
+          ? await supabase!.auth.signUp({ email: normalizedEmail, password })
+          : await supabase!.auth.resetPasswordForEmail(normalizedEmail);
+    } catch {
+      result = { error: { message: "Network error. Check your connection and try again." } };
+    }
     setBusy(false);
     setMessage(result.error ? result.error.message : mode === "signin" ? "Signed in" : mode === "signup" ? "Check your email to confirm your account" : "Password reset email sent");
   }
 
   async function signOut() {
     setBusy(true);
-    const { error } = await supabase!.auth.signOut();
+    let error;
+    try { ({ error } = await supabase!.auth.signOut()); }
+    catch { error = { message: "Network error. You can close this session and try again." }; }
     setBusy(false);
     setMessage(error ? error.message : "Signed out");
   }
@@ -48,9 +55,14 @@ export function AuthPanel() {
   async function updateAccount(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
-    const result = settingsMode === "email"
-      ? await supabase!.auth.updateUser({ email: settingsValue.trim() })
-      : await supabase!.auth.updateUser({ password: settingsValue });
+    let result;
+    try {
+      result = settingsMode === "email"
+        ? await supabase!.auth.updateUser({ email: settingsValue.trim() })
+        : await supabase!.auth.updateUser({ password: settingsValue });
+    } catch {
+      result = { error: { message: "Network error. Check your connection and try again." } };
+    }
     setBusy(false);
     setMessage(result.error ? result.error.message : settingsMode === "email" ? "Confirmation email sent" : "Password updated");
     if (!result.error) { setSettingsMode(null); setSettingsValue(""); }
