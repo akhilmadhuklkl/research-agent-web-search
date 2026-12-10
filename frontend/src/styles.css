@@ -23,6 +23,13 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
 .brand-mark { color: #eef0ff; font-size: 0.95rem; font-weight: 800; letter-spacing: -0.02em; }
 .brand-mark span { margin-right: 0.45rem; color: #b3bdff; }
 .environment-badge { border: 1px solid #ffffff1c; border-radius: 999px; padding: 0.4rem 0.65rem; color: #9da6c9; font-size: 0.72rem; }
+.topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
+.auth-form, .auth-status { display: flex; align-items: center; gap: 0.35rem; }
+.auth-form input { width: 8rem; border: 1px solid #ffffff1c; border-radius: 999px; padding: 0.4rem 0.6rem; background: #0e1120; color: #dce1ff; font-size: 0.72rem; }
+.auth-form button, .auth-status button { border: 1px solid #ffffff24; border-radius: 999px; padding: 0.4rem 0.65rem; background: #252c59; color: #d9deff; cursor: pointer; font-size: 0.72rem; }
+.auth-form button:disabled, .auth-status button:disabled { cursor: not-allowed; opacity: 0.5; }
+.auth-status { color: #9de0c6; font-size: 0.72rem; }
+.auth-message { color: #f0c98b; font-size: 0.7rem; }
 .footer-note { padding: 1.1rem 0.4rem 0.5rem; color: #697293; font-size: 0.75rem; text-align: center; }
 
 .hero {

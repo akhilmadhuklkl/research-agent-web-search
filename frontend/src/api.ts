@@ -38,12 +38,27 @@ export type AsyncResearchState = {
   error?: string;
 };
 
+import { supabase } from "./supabase";
+
 const API_BASE_URL =
   (globalThis as { __RESEARCH_API_BASE_URL__?: string }).__RESEARCH_API_BASE_URL__ ??
   "http://localhost:8010";
 
+async function authorizedFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  let hasAuthHeader = false;
+  if (supabase) {
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.access_token) {
+      headers.set("Authorization", `Bearer ${data.session.access_token}`);
+      hasAuthHeader = true;
+    }
+  }
+  return hasAuthHeader || init.headers ? fetch(input, { ...init, headers }) : fetch(input, init);
+}
+
 export async function createResearchRun(question: string, excludedDomains: string[] = [], preferredDomains: string[] = []): Promise<ResearchRunAccepted> {
-  const response = await fetch(`${API_BASE_URL}/api/research`, {
+  const response = await authorizedFetch(`${API_BASE_URL}/api/research`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question, excluded_domains: excludedDomains, preferred_domains: preferredDomains }),
@@ -57,31 +72,31 @@ export async function createResearchRun(question: string, excludedDomains: strin
 }
 
 export async function listResearchHistory(): Promise<ResearchHistoryItem[]> {
-  const response = await fetch(`${API_BASE_URL}/api/history`);
+  const response = await authorizedFetch(`${API_BASE_URL}/api/history`);
   if (!response.ok) throw new Error(`History request failed with status ${response.status}`);
   return response.json() as Promise<ResearchHistoryItem[]>;
 }
 
 export async function getEvaluationSummary(): Promise<EvaluationSummary> {
-  const response = await fetch(`${API_BASE_URL}/api/evaluation/summary`);
+  const response = await authorizedFetch(`${API_BASE_URL}/api/evaluation/summary`);
   if (!response.ok) throw new Error(`Evaluation request failed with status ${response.status}`);
   return response.json() as Promise<EvaluationSummary>;
 }
 
 export async function getDiagnostics(): Promise<Diagnostics> {
-  const response = await fetch(`${API_BASE_URL}/api/diagnostics`);
+  const response = await authorizedFetch(`${API_BASE_URL}/api/diagnostics`);
   if (!response.ok) throw new Error(`Diagnostics request failed with status ${response.status}`);
   return response.json() as Promise<Diagnostics>;
 }
 
 export async function getResearchHistory(runId: string): Promise<Record<string, any>> {
-  const response = await fetch(`${API_BASE_URL}/api/history/${runId}`);
+  const response = await authorizedFetch(`${API_BASE_URL}/api/history/${runId}`);
   if (!response.ok) throw new Error(`Saved run request failed with status ${response.status}`);
   return response.json() as Promise<Record<string, any>>;
 }
 
 export async function createFollowUpRun(runId: string, question: string): Promise<ResearchRunAccepted> {
-  const response = await fetch(`${API_BASE_URL}/api/research/follow-up`, {
+  const response = await authorizedFetch(`${API_BASE_URL}/api/research/follow-up`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ run_id: runId, question }),
   });
@@ -90,7 +105,7 @@ export async function createFollowUpRun(runId: string, question: string): Promis
 }
 
 export async function createAsyncResearchRun(question: string, excludedDomains: string[] = [], preferredDomains: string[] = []): Promise<AsyncResearchAccepted> {
-  const response = await fetch(`${API_BASE_URL}/api/research/async`, {
+  const response = await authorizedFetch(`${API_BASE_URL}/api/research/async`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question, excluded_domains: excludedDomains, preferred_domains: preferredDomains }),
   });
@@ -99,7 +114,7 @@ export async function createAsyncResearchRun(question: string, excludedDomains: 
 }
 
 export async function cancelAsyncResearchRun(runId: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/research/async/${runId}`, { method: "DELETE" });
+  const response = await authorizedFetch(`${API_BASE_URL}/api/research/async/${runId}`, { method: "DELETE" });
   if (!response.ok) throw new Error(`Cancellation failed with status ${response.status}`);
 }
 

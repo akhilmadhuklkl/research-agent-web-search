@@ -1,5 +1,6 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { cancelAsyncResearchRun, createAsyncResearchRun, createFollowUpRun, getDiagnostics, getEvaluationSummary, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, Diagnostics, EvaluationSummary, ResearchHistoryItem, ResearchRunAccepted } from "./api";
+import { AuthPanel } from "./AuthPanel";
 
 const MIN_QUESTION_LENGTH = 12;
 const MAX_QUESTION_LENGTH = 500;
@@ -196,7 +197,7 @@ export function App() {
       <div className="app-frame">
         <header className="topbar">
           <div className="brand-mark"><span aria-hidden="true">✦</span> Sourcepilot</div>
-          <span className="environment-badge">Local prototype</span>
+          <div className="topbar-actions"><span className="environment-badge">Local prototype</span><AuthPanel /></div>
         </header>
         <section className="hero" aria-labelledby="page-title">
         <span className="eyebrow">Research workspace</span>
