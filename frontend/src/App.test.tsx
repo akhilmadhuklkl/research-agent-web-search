@@ -35,6 +35,14 @@ describe("Research Agent UI", () => {
     expect(screen.getByText(/No saved questions match/)).toBeInTheDocument();
   });
 
+  it("selects a saved run for comparison", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const checkbox = await screen.findByRole("checkbox", { name: /select how does retrieval/i });
+    await user.click(checkbox);
+    expect(screen.getByRole("heading", { name: "Run comparison" })).toBeInTheDocument();
+  });
+
   it("shows diagnostics without exposing provider secrets", async () => {
     render(<App />);
     expect(await screen.findByRole("heading", { name: "System diagnostics" })).toBeInTheDocument();

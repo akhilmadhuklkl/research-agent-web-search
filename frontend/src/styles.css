@@ -129,6 +129,18 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .history-list button { padding: 0; border: 0; background: none; color: #c5cae7; cursor: pointer; font: inherit; text-align: left; }
 .history-list button:hover { color: #b9c2ff; }
 .history-list small { color: #7f87a7; font-size: 0.72rem; }
+.history-select { display: flex; align-items: start; gap: 0.45rem; }
+.history-select input { margin-top: 0.15rem; accent-color: #a9b5ff; }
+.comparison-card { margin-top: 1rem; border-top: 1px solid #ffffff18; padding-top: 1rem; }
+.comparison-card h3 { margin: 0; color: #dce1ff; font-size: 0.9rem; }
+.comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.7rem; }
+.comparison-grid article { display: grid; gap: 0.3rem; border: 1px solid #ffffff18; border-radius: 12px; padding: 0.7rem; color: #c5cae7; font-size: 0.74rem; }
+.comparison-grid article > strong { color: #eef0ff; }
+.comparison-grid article > span { color: #9de0c6; font-size: 0.68rem; text-transform: capitalize; }
+.comparison-grid dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; margin: 0.35rem 0 0; }
+.comparison-grid dl div { display: grid; gap: 0.1rem; }
+.comparison-grid dt { color: #7f87a7; font-size: 0.65rem; }
+.comparison-grid dd { margin: 0; color: #dce1ff; }
 .history-empty { margin: 1rem 0 0; color: #7f87a7; font-size: 0.78rem; }
 .evaluation-card { margin-top: 1rem; border: 1px solid #ffffff18; border-radius: 18px; padding: 1rem; background: #111426aa; }
 .evaluation-card h2 { margin: 0.35rem 0 0; font-size: 1.05rem; }

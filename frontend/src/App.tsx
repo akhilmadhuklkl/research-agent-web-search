@@ -72,6 +72,7 @@ export function App() {
   const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
   const [historySearch, setHistorySearch] = useState("");
   const [historyStatus, setHistoryStatus] = useState("all");
+  const [comparisonIds, setComparisonIds] = useState<string[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationSummary | null>(null);
   const [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null);
   const [followUp, setFollowUp] = useState("");
@@ -86,6 +87,7 @@ export function App() {
   const completedWorkflowSteps = result ? workflowSteps.length : workflowStageGroups.filter((group) => group.every((stage) => liveProgress?.stages.includes(stage))).length;
   const filteredHistory = history.filter((item) => item.question.toLowerCase().includes(historySearch.trim().toLowerCase()) && (historyStatus === "all" || item.status === historyStatus));
   const evidenceRecords = result?.audit_artifact?.evidence ?? [];
+  const comparisonRuns = history.filter((item) => comparisonIds.includes(item.run_id));
   const timelineStages = result?.stages ?? liveProgress?.stages ?? [];
   const timelineCurrent = liveProgress?.current_stage ?? null;
 
@@ -303,7 +305,8 @@ export function App() {
         {history.length > 0 && <section className="history-card" aria-labelledby="history-title">
           <div className="card-heading"><div><span className="eyebrow">Local archive</span><h2 id="history-title">Recent research</h2></div><span className="card-badge">{filteredHistory.length}/{history.length} runs</span></div>
           <div className="history-filters"><input className="history-search" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} placeholder="Search saved questions" aria-label="Search saved questions" /><select value={historyStatus} onChange={(event) => setHistoryStatus(event.target.value)} aria-label="Filter history by status"><option value="all">All statuses</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></div>
-          {filteredHistory.length > 0 ? <ul className="history-list">{filteredHistory.slice(0, 10).map((item) => <li key={item.run_id}><button type="button" onClick={() => openHistory(item.run_id)}>{item.question}</button><small>{item.status} · {item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul> : <p className="history-empty">No saved questions match “{historySearch}”.</p>}
+          {filteredHistory.length > 0 ? <ul className="history-list">{filteredHistory.slice(0, 10).map((item) => <li key={item.run_id}><label className="history-select"><input type="checkbox" checked={comparisonIds.includes(item.run_id)} disabled={!comparisonIds.includes(item.run_id) && comparisonIds.length >= 2} onChange={() => setComparisonIds((current) => current.includes(item.run_id) ? current.filter((id) => id !== item.run_id) : [...current, item.run_id])} aria-label={`Select ${item.question} for comparison`} /><button type="button" onClick={() => openHistory(item.run_id)}>{item.question}</button></label><small>{item.status} · {item.metrics.evidence_records ?? 0} evidence · {new Date(item.created_at).toLocaleString()}</small></li>)}</ul> : <p className="history-empty">No saved questions match “{historySearch}”.</p>}
+          {comparisonRuns.length > 0 && <section className="comparison-card" aria-labelledby="comparison-title"><div className="card-heading"><h3 id="comparison-title">Run comparison</h3><span className="card-badge">{comparisonRuns.length}/2 selected</span></div><div className="comparison-grid">{comparisonRuns.map((item) => <article key={item.run_id}><strong>{item.question}</strong><span>{item.status}</span><dl><div><dt>Evidence</dt><dd>{item.metrics.evidence_records ?? 0}</dd></div><div><dt>Sources</dt><dd>{item.metrics.sources ?? 0}</dd></div><div><dt>Conflicts</dt><dd>{item.metrics.conflicts ?? 0}</dd></div><div><dt>Duration</dt><dd>{item.metrics.duration_seconds ?? 0}s</dd></div></dl></article>)}</div></section>}
         </section>}
         {evaluation && evaluation.total_runs > 0 && <section className="evaluation-card" aria-labelledby="evaluation-title">
           <div className="card-heading"><div><span className="eyebrow">Quality over time</span><h2 id="evaluation-title">Evaluation dashboard</h2></div><span className="card-badge">{evaluation.total_runs} runs</span></div>
