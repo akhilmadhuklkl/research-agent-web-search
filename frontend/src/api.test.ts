@@ -3,22 +3,10 @@ import { cancelAsyncResearchRun, createAsyncResearchRun, createResearchRun, getD
 
 const fetchMock = vi.fn();
 
-class FakeEventSource {
-  static latest: FakeEventSource;
-  onmessage: ((event: MessageEvent) => void) | null = null;
-  onerror: (() => void) | null = null;
-  closed = false;
-  constructor(readonly url: string) { FakeEventSource.latest = this; }
-  close() { this.closed = true; }
-  emit(state: Record<string, unknown>) { this.onmessage?.({ data: JSON.stringify(state) } as MessageEvent); }
-  fail() { this.onerror?.(); }
-}
-
 describe("frontend API client", () => {
   beforeEach(() => {
     fetchMock.mockReset();
     vi.stubGlobal("fetch", fetchMock);
-    vi.stubGlobal("EventSource", FakeEventSource);
   });
 
   it("sends research questions and domain controls", async () => {
@@ -42,15 +30,15 @@ describe("frontend API client", () => {
     expect(fetchMock).toHaveBeenLastCalledWith("http://localhost:8010/api/research/async/run-1", { method: "DELETE" });
   });
 
-  it("parses terminal SSE updates and closes the stream", () => {
+  it("sends an authenticated fetch request for the progress stream", async () => {
     const onUpdate = vi.fn();
     const onError = vi.fn();
-    streamAsyncResearch("run-1", onUpdate, onError);
-    expect(FakeEventSource.latest.url).toBe("http://localhost:8010/api/research/async/run-1/events");
-    FakeEventSource.latest.emit({ run_id: "run-1", status: "completed", stages: ["report"] });
-    expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ status: "completed" }));
-    expect(FakeEventSource.latest.closed).toBe(true);
-    FakeEventSource.latest.fail();
-    expect(onError).toHaveBeenCalledTimes(1);
+    const encoder = new TextEncoder();
+    fetchMock.mockResolvedValue({ ok: true, body: { getReader: () => ({ read: vi.fn().mockResolvedValueOnce({ done: false, value: encoder.encode('data: {"run_id":"run-1","status":"completed","stages":["report"]}\n\n') }).mockResolvedValueOnce({ done: true }) }) } });
+    const stream = streamAsyncResearch("run-1", onUpdate, onError);
+    await vi.waitFor(() => expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ status: "completed" })));
+    expect(fetchMock).toHaveBeenLastCalledWith("http://localhost:8010/api/research/async/run-1/events", expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    stream.close();
+    expect(onError).not.toHaveBeenCalled();
   });
 });

@@ -47,7 +47,7 @@ describe("Research Agent UI", () => {
     vi.mocked(api.createAsyncResearchRun).mockResolvedValue({ run_id: "async-1", status: "queued" });
     vi.mocked(api.streamAsyncResearch).mockImplementation((_runId, onUpdate) => {
       onUpdate({ run_id: "async-1", status: "running", stages: ["discovery"], current_stage: "processing" });
-      return {} as EventSource;
+      return { close: vi.fn() };
     });
     render(<App />);
     await user.type(screen.getByLabelText("What do you want to research?"), "How do research agents work?");
@@ -62,7 +62,7 @@ describe("Research Agent UI", () => {
     vi.mocked(api.createAsyncResearchRun).mockResolvedValue({ run_id: "async-2", status: "queued" });
     vi.mocked(api.streamAsyncResearch).mockImplementation((_runId, onUpdate) => {
       onUpdate({ run_id: "async-2", status: "completed", stages: ["discovery", "processing", "extraction", "validation", "conflicts", "report"], history_id: "saved-2" });
-      return {} as EventSource;
+      return { close: vi.fn() };
     });
     vi.mocked(api.getResearchHistory).mockResolvedValue({ run_id: "saved-2", question: "How do research agents work?", report_markdown: "# Research report\n\n- A supported finding [1]\n", report_path: "report.md", artifact_path: "audit.json", metrics: { queries: 1, sources: 1, pages_processed: 1, evidence_records: 1, duration_seconds: 1 }, artifact: { sources: [{ url: "https://example.test" }], evidence: [{ source_url: "https://example.test", supporting_text: "support" }], conflicts: [], source_failures: [], evidence_failures: [], stages: ["discovery", "processing", "extraction", "validation", "conflicts", "report"] } });
     render(<App />);

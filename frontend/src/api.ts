@@ -118,13 +118,36 @@ export async function cancelAsyncResearchRun(runId: string): Promise<void> {
   if (!response.ok) throw new Error(`Cancellation failed with status ${response.status}`);
 }
 
-export function streamAsyncResearch(runId: string, onUpdate: (state: AsyncResearchState) => void, onError: () => void): EventSource {
-  const events = new EventSource(`${API_BASE_URL}/api/research/async/${runId}/events`);
-  events.onmessage = (event) => {
-    const state = JSON.parse(event.data) as AsyncResearchState;
-    onUpdate(state);
-    if (["completed", "failed", "cancelled"].includes(state.status)) events.close();
-  };
-  events.onerror = () => { events.close(); onError(); };
-  return events;
+export type ResearchStreamHandle = { close: () => void };
+
+export function streamAsyncResearch(runId: string, onUpdate: (state: AsyncResearchState) => void, onError: () => void): ResearchStreamHandle {
+  const controller = new AbortController();
+  let finished = false;
+  const finish = () => { finished = true; controller.abort(); };
+  void (async () => {
+    try {
+      const response = await authorizedFetch(`${API_BASE_URL}/api/research/async/${runId}/events`, { signal: controller.signal });
+      if (!response.ok || !response.body) throw new Error(`Research stream failed with status ${response.status}`);
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (!finished) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const messages = buffer.split("\n\n");
+        buffer = messages.pop() ?? "";
+        for (const message of messages) {
+          const data = message.split("\n").find((line) => line.startsWith("data: "))?.slice(6);
+          if (!data) continue;
+          const state = JSON.parse(data) as AsyncResearchState;
+          onUpdate(state);
+          if (["completed", "failed", "cancelled"].includes(state.status)) finish();
+        }
+      }
+    } catch (error) {
+      if (!finished && !(error instanceof DOMException && error.name === "AbortError")) onError();
+    }
+  })();
+  return { close: finish };
 }
