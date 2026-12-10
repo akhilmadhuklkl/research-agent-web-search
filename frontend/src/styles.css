@@ -182,6 +182,12 @@ p { max-width: 34rem; color: #b9bfd9; font-size: 1.2rem; line-height: 1.6; }
 .evidence-list strong { color: #eef0ff; }
 .evidence-list p { margin: 0.25rem 0; color: #9da6c9; font-size: 0.74rem; }
 .evidence-list a { color: #b9c2ff; font-size: 0.7rem; }
+.audit-disclosure { margin-top: 0.75rem; border-top: 1px solid #ffffff18; padding-top: 0.65rem; color: #f0c98b; font-size: 0.76rem; }
+.audit-disclosure summary { cursor: pointer; font-weight: 700; }
+.audit-disclosure .warning-panel { margin: 0.6rem 0 0; }
+.audit-failure-list { display: grid; gap: 0.55rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.audit-failure-list li { display: grid; gap: 0.15rem; border-left: 2px solid #d77c91; padding-left: 0.6rem; color: #b9bfd9; font-size: 0.72rem; }
+.audit-failure-list strong { color: #dce1ff; overflow-wrap: anywhere; }
 .warning-panel p { margin: 0.45rem 0 0; color: #d9bf8d; font-size: 0.78rem; }
 .request-recovery { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .request-recovery button, .recovery-card button { border: 1px solid #ffffff24; border-radius: 999px; padding: 0.55rem 0.8rem; background: #252c59; color: #d9deff; cursor: pointer; font-weight: 700; font-size: 0.78rem; }
