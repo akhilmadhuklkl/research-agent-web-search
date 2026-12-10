@@ -1,4 +1,4 @@
-import { FormEvent, ReactNode, useEffect, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { cancelAsyncResearchRun, createAsyncResearchRun, createFollowUpRun, getDiagnostics, getEvaluationSummary, getResearchHistory, listResearchHistory, streamAsyncResearch, AsyncResearchState, Diagnostics, EvaluationSummary, ResearchHistoryItem, ResearchRunAccepted } from "./api";
 import { AuthPanel } from "./AuthPanel";
 
@@ -62,6 +62,7 @@ function getQuality(artifact: Record<string, any>, conflicts: Array<Record<strin
 }
 
 export function App() {
+  const questionRef = useRef<HTMLTextAreaElement>(null);
   const [online, setOnline] = useState(() => navigator.onLine);
   const [question, setQuestion] = useState("");
   const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
@@ -100,6 +101,17 @@ export function App() {
     getEvaluationSummary().then(setEvaluation).catch(() => setEvaluation(null));
     getDiagnostics().then(setDiagnostics).catch(() => setDiagnostics(null));
     return () => { window.removeEventListener("online", markOnline); window.removeEventListener("offline", markOffline); };
+  }, []);
+
+  useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const editing = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
+      if (event.key === "/" && !editing) { event.preventDefault(); questionRef.current?.focus(); }
+      if (event.key === "Escape") questionRef.current?.focus();
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
   }, []);
 
   function downloadReport() {
@@ -240,6 +252,8 @@ export function App() {
           <label htmlFor="research-question">What do you want to research?</label>
           <p id="question-help" className="sr-only">Enter a specific research question with at least {MIN_QUESTION_LENGTH} characters.</p>
           <textarea
+            ref={questionRef}
+            onKeyDown={(event) => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }}
             id="research-question"
             aria-describedby="question-help"
             value={question}
@@ -250,7 +264,7 @@ export function App() {
           />
           <div className="form-meta">
             <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
-            <span>{isValid ? "Ready to explore" : `Enter at least ${MIN_QUESTION_LENGTH} characters`}</span>
+            <span>{isValid ? "Ready to explore" : `Enter at least ${MIN_QUESTION_LENGTH} characters`} · <kbd>/</kbd> focus · <kbd>Ctrl/Cmd+Enter</kbd> submit</span>
           </div>
           {showQuestionError && (
             <p className="inline-message error-message" role="alert">

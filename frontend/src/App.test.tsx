@@ -27,6 +27,12 @@ describe("Research Agent UI", () => {
     expect(submit).toBeEnabled();
   });
 
+  it("focuses the research editor with the slash shortcut", async () => {
+    render(<App />);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "/" }));
+    expect(screen.getByLabelText("What do you want to research?")).toHaveFocus();
+  });
+
   it("filters saved research history by question", async () => {
     const user = userEvent.setup();
     render(<App />);
