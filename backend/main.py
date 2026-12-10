@@ -63,6 +63,20 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "research-agent-api"}
 
 
+@app.get("/ready")
+def readiness() -> dict[str, Any]:
+    """Report whether local storage and configured providers can serve research."""
+    settings = get_settings()
+    reports_ready = settings.reports_path.exists() and settings.reports_path.is_dir() and os.access(settings.reports_path, os.W_OK)
+    providers_ready = bool(settings.openai_api_key and settings.tavily_api_key)
+    auth_ready = not settings.supabase_auth_enabled or bool(settings.supabase_url and settings.supabase_publishable_key)
+    ready = reports_ready and providers_ready and auth_ready
+    payload = {"status": "ready" if ready else "not_ready", "checks": {"storage": reports_ready, "providers": providers_ready, "authentication": auth_ready}}
+    if not ready:
+        raise HTTPException(status_code=503, detail=payload)
+    return payload
+
+
 @app.get("/api/diagnostics")
 def get_diagnostics() -> dict[str, Any]:
     """Return non-secret configuration and local storage diagnostics."""

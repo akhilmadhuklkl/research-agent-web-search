@@ -27,6 +27,13 @@ def test_http_request_id_can_be_provided_by_client() -> None:
     assert response.headers["X-Request-ID"] == "trace-123"
 
 
+def test_readiness_reports_missing_local_configuration(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(main, "get_settings", lambda: SimpleNamespace(reports_path=tmp_path, openai_api_key=None, tavily_api_key=None, supabase_auth_enabled=False))
+    response = TestClient(main.app).get("/ready")
+    assert response.status_code == 503
+    assert response.json()["detail"]["status"] == "not_ready"
+
+
 def test_openapi_documents_core_routes() -> None:
     schema = TestClient(main.app).get("/openapi.json").json()
 

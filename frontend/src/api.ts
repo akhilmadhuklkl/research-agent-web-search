@@ -25,7 +25,7 @@ export type ResearchHistoryItem = {
   created_at: string;
 };
 export type EvaluationSummary = { total_runs: number; averages: Record<string, number>; runs: Array<{ run_id: string; question: string; created_at: string; quality: Record<string, number> }> };
-export type Diagnostics = { backend: { status: string }; providers: { gemini: { configured: boolean }; tavily: { configured: boolean } }; configuration: { model: string; max_search_queries: number; max_sources: number; max_page_chars: number; llm_base_url: string }; storage: { reports_directory: string; ready: boolean } };
+export type Diagnostics = { backend: { status: string }; providers: { gemini: { configured: boolean }; tavily: { configured: boolean } }; configuration: { model: string; max_search_queries: number; max_sources: number; max_page_chars: number; llm_base_url: string }; storage: { reports_directory: string; ready: boolean }; authentication?: { supabase_enabled: boolean }; supabase_history?: { configured: boolean; mode: string } };
 
 export type AsyncResearchAccepted = { run_id: string; status: "queued" };
 export type AsyncResearchState = {
