@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
 from backend.auth import AuthenticatedUser, require_user
+from backend.observability import correlation_middleware
 from backend.rate_limit import enforce_research_rate_limit
 from backend.schemas import (
     FollowUpRequest,
@@ -51,6 +52,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type", "Authorization"],
 )
+app.middleware("http")(correlation_middleware)
 
 
 @app.get("/health")

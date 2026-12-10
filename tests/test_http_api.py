@@ -14,8 +14,14 @@ def test_http_health_and_diagnostics() -> None:
 
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
+    assert health.headers["X-Request-ID"]
     assert diagnostics.status_code == 200
     assert set(diagnostics.json()) == {"backend", "providers", "configuration", "storage", "authentication", "supabase_history"}
+
+
+def test_http_request_id_can_be_provided_by_client() -> None:
+    response = TestClient(main.app).get("/health", headers={"X-Request-ID": "trace-123"})
+    assert response.headers["X-Request-ID"] == "trace-123"
 
 
 def test_openapi_documents_core_routes() -> None:
